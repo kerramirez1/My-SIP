@@ -754,7 +754,7 @@ export function CoordinatorSubmissionsPage() {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-[8px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted">
+        <div className="intern-card flex items-center gap-3 px-5 py-14 text-sm text-ink-muted">
           <progress
             aria-label="Loading submissions"
             className="loading-spinner"
@@ -765,7 +765,7 @@ export function CoordinatorSubmissionsPage() {
         <div
           role="tabpanel"
           aria-labelledby={`tab-${activeTab}`}
-          className="overflow-hidden rounded-[8px] border border-rule bg-surface shadow-[0_1px_2px_rgb(20_23_29/0.03)]"
+          className="intern-card overflow-hidden"
         >
           {/* 2. Quiet Inline Status Summary & Record Count */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule/80 bg-surface-subtle/45 px-5 py-2">
@@ -1136,12 +1136,91 @@ export function CoordinatorSubmissionsPage() {
               ) : null}
             </div>
           ) : (
-            <div
-              tabIndex={0}
-              role="region"
-              aria-labelledby={`submissions-caption-${activeTab}`}
-              className="table-wrapper"
-            >
+            <>
+              {/* Mobile Hairline List (< md) */}
+              <div className="divide-y divide-rule md:hidden">
+                {paginatedRows.map((item) => {
+                  const isDraft = Boolean(item.isDraftAccomplishment)
+                  const dateText = item.submissionDateIso
+                    ? formatCalendarDate(item.submissionDateIso)
+                    : isDraft
+                      ? 'Not submitted'
+                      : '—'
+                  return (
+                    <article key={item.key} className="space-y-2 px-4 py-4">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink">
+                            {item.internName}
+                          </p>
+                          <p className="truncate text-xs text-ink-muted">
+                            {item.supervisorName} · {dateText}
+                          </p>
+                        </div>
+                        <CoordinatorStatusPill
+                          statusKey={item.displayStatusKey}
+                          compact
+                        />
+                      </div>
+
+                      <p className="text-xs font-medium text-ink">
+                        {activeTab === 'attendance'
+                          ? `${formatCalendarDate(item.row.attendance_date)} · ${formatWallClockTime(item.row.time_in)} – ${formatWallClockTime(item.row.time_out)}`
+                          : activeTab === 'accomplishments'
+                            ? item.titleSummary
+                            : item.row.title}
+                      </p>
+
+                      {activeTab === 'attendance' ? (
+                        <p className="text-xs tabular-nums text-ink-muted">
+                          {item.renderedMinutes !== null
+                            ? `${formatDecimalHours(item.renderedMinutes)} (${formatDurationMinutes(item.renderedMinutes)})`
+                            : 'Incomplete'}{' '}
+                          · {item.reportingPeriod}
+                        </p>
+                      ) : activeTab === 'accomplishments' ? (
+                        <p className="line-clamp-2 text-xs text-ink-muted">
+                          {item.reportingPeriod}
+                          {item.row.description
+                            ? ` — ${collapseOneLine(item.row.description)}`
+                            : ''}
+                        </p>
+                      ) : (
+                        <p className="text-xs tabular-nums text-ink-muted">
+                          Deadline{' '}
+                          {item.row.deadline || item.row.task_date
+                            ? formatCalendarDate(
+                                item.row.deadline || item.row.task_date,
+                              )
+                            : '—'}
+                        </p>
+                      )}
+
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSubmission(item)}
+                          className="inline-flex min-h-10 w-full items-center justify-center rounded-[10px] border border-input-border bg-surface px-4 text-xs font-medium text-ink hover:bg-surface-subtle"
+                        >
+                          <span>View record</span>
+                          <span className="visually-hidden">
+                            {' '}
+                            for {item.internName}
+                          </span>
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+
+              {/* Desktop Submissions Table (md+) */}
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby={`submissions-caption-${activeTab}`}
+                className="table-wrapper hidden md:block"
+              >
               <table
                 className={`submission-table is-compact submissions-scroll-table${
                   activeTab === 'accomplishments'
@@ -1520,6 +1599,7 @@ export function CoordinatorSubmissionsPage() {
                 )}
               </table>
             </div>
+            </>
           )}
 
           {/* 5. Slim Pagination Footer */}

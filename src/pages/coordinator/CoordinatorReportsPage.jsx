@@ -37,6 +37,7 @@ export function CoordinatorReportsPage() {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [exportNotice, setExportNotice] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const [selectedSupervisor, setSelectedSupervisor] = useState(null)
   const [selectedIntern, setSelectedIntern] = useState(null)
@@ -276,7 +277,7 @@ export function CoordinatorReportsPage() {
             type="button"
             disabled={loading}
             onClick={handleExportExcel}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] border border-rule bg-surface px-3.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-input-border bg-surface px-3.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-55"
           >
             Export Excel (.xls)
           </button>
@@ -284,7 +285,7 @@ export function CoordinatorReportsPage() {
             type="button"
             disabled={loading}
             onClick={handleExportPdf}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] bg-accent-solid px-3.5 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-3.5 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-55"
           >
             Export PDF Report
           </button>
@@ -306,21 +307,21 @@ export function CoordinatorReportsPage() {
           <button
             type="button"
             onClick={reload}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Retry
           </button>
         </div>
       ) : null}
 
-      {/* Global Analytics Filters */}
+      {/* Global Analytics Filters (collapsible on mobile, always open on md+) */}
       <search
         aria-label="Analytics global filters"
-        className="rounded-[6px] border border-rule bg-surface p-4 sm:p-5"
+        className="intern-card p-4 sm:p-5"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
+            <h2 className="text-xs font-semibold text-ink">
               Analytics &amp; Report Filters
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
@@ -328,18 +329,32 @@ export function CoordinatorReportsPage() {
               filters.
             </p>
           </div>
-          {activeFilterCount > 0 ? (
+          <div className="flex items-center gap-2">
+            {activeFilterCount > 0 ? (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex min-h-8 items-center rounded-[8px] border border-rule bg-surface-subtle px-3 text-xs font-medium text-ink hover:bg-surface"
+              >
+                Reset ({activeFilterCount})
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={resetAllFilters}
-              className="inline-flex min-h-8 items-center rounded-[5px] border border-rule bg-surface-subtle px-3 text-xs font-medium text-ink hover:bg-surface"
+              aria-expanded={filtersOpen}
+              aria-controls="reports-filter-grid"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className="inline-flex min-h-8 items-center rounded-[8px] border border-input-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle md:hidden"
             >
-              Reset filters ({activeFilterCount})
+              {filtersOpen ? 'Hide filters' : 'Filters'}
             </button>
-          ) : null}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <div
+          id="reports-filter-grid"
+          className={`${filtersOpen ? 'mt-3 grid' : 'hidden'} grid-cols-1 gap-3 sm:grid-cols-2 md:mt-3 md:grid lg:grid-cols-4 xl:grid-cols-7`}
+        >
           <div className="flex flex-col gap-1">
             <label
               htmlFor="rep-filter-ay"
@@ -500,9 +515,9 @@ export function CoordinatorReportsPage() {
           {/* A. Internship Progress Analytics */}
           <section
             aria-labelledby="progress-analytics-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="border-b border-rule px-5 py-3.5">
               <h2
                 id="progress-analytics-heading"
                 className="text-sm font-semibold text-ink"
@@ -580,9 +595,9 @@ export function CoordinatorReportsPage() {
           {/* B. Attendance Analytics */}
           <section
             aria-labelledby="attendance-analytics-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="border-b border-rule px-5 py-3.5">
               <h2
                 id="attendance-analytics-heading"
                 className="text-sm font-semibold text-ink"
@@ -709,9 +724,9 @@ export function CoordinatorReportsPage() {
           {/* C. Accomplishment Analytics */}
           <section
             aria-labelledby="accomplishment-analytics-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="border-b border-rule px-5 py-3.5">
               <h2
                 id="accomplishment-analytics-heading"
                 className="text-sm font-semibold text-ink"
@@ -821,9 +836,9 @@ export function CoordinatorReportsPage() {
           {/* D. Task Analytics */}
           <section
             aria-labelledby="task-analytics-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="border-b border-rule px-5 py-3.5">
               <h2
                 id="task-analytics-heading"
                 className="text-sm font-semibold text-ink"
@@ -908,9 +923,9 @@ export function CoordinatorReportsPage() {
           <section
             id="supervisor-performance"
             aria-labelledby="supervisor-analytics-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="border-b border-rule px-5 py-3.5">
               <h2
                 id="supervisor-analytics-heading"
                 className="text-sm font-semibold text-ink"
@@ -988,12 +1003,53 @@ export function CoordinatorReportsPage() {
                 No supervisors match the selected filters.
               </div>
             ) : (
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="supervisor-analytics-heading"
-                className="table-wrapper"
-              >
+              <>
+                <div className="divide-y divide-rule md:hidden">
+                  {supervisorWorkload.map((sup) => (
+                    <article key={sup.id} className="space-y-1.5 px-4 py-3.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-ink">
+                            {sup.full_name}
+                          </p>
+                          <p className="truncate text-xs text-ink-muted">
+                            {sup.company_name || '—'}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 text-xs font-medium tabular-nums ${
+                            sup.pendingReviews > 0
+                              ? 'text-accent'
+                              : 'text-ink-muted'
+                          }`}
+                        >
+                          {sup.pendingReviews} pending
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-ink-muted">
+                        <span>
+                          {sup.assignedInternsCount} interns ·{' '}
+                          {sup.approvedSubmissions} approved · Avg{' '}
+                          {sup.avgReviewTurnaroundLabel}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSupervisor(sup)}
+                          className="shrink-0 font-medium text-accent"
+                        >
+                          View →
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="supervisor-analytics-heading"
+                  className="table-wrapper hidden md:block"
+                >
                 <table className="submission-table is-compact">
                   <caption className="visually-hidden">
                     Supervisor performance metrics including average review
@@ -1081,15 +1137,16 @@ export function CoordinatorReportsPage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </section>
 
           {/* Consolidated Submission Summary Matrix */}
           <section
             aria-labelledby="consolidated-summary-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-5 py-3.5">
               <div>
                 <h2
                   id="consolidated-summary-heading"
@@ -1108,11 +1165,33 @@ export function CoordinatorReportsPage() {
               </span>
             </div>
 
+            <div className="divide-y divide-rule md:hidden">
+              {reportMatrix.map((row) => (
+                <article key={row.key} className="space-y-1 px-4 py-3.5 text-xs">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-ink">
+                      {row.label}
+                    </p>
+                    <span className="font-semibold tabular-nums text-ink">
+                      {row.total} total
+                    </span>
+                  </div>
+                  <p className="tabular-nums text-ink-muted">
+                    {row.pending} pending · {row.approved} approved ·{' '}
+                    {row.returned} returned · {row.rejected} rejected
+                    {row.key === 'tasks'
+                      ? ` · ${row.notSubmitted} not submitted`
+                      : ''}
+                  </p>
+                </article>
+              ))}
+            </div>
+
             <div
               tabIndex={0}
               role="region"
               aria-labelledby="consolidated-summary-heading"
-              className="table-wrapper"
+              className="table-wrapper hidden md:block"
             >
               <table className="submission-table is-compact">
                 <caption className="visually-hidden">

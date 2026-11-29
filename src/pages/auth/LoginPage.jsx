@@ -224,7 +224,7 @@ export function LoginPage() {
           requiredIndicator
           validationMessage="Enter an email address in the format you@example.com."
           leadingIcon={<MailIcon className="size-4" />}
-          inputClassName="min-h-12 rounded-[7px]"
+          inputClassName="min-h-12 rounded-[10px]"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value)
@@ -245,7 +245,7 @@ export function LoginPage() {
             requiredIndicator
             validationMessage="Enter your password."
             leadingIcon={<LockIcon className="size-4" />}
-            inputClassName="min-h-12 rounded-[7px]"
+            inputClassName="min-h-12 rounded-[10px]"
             value={password}
             onChange={(event) => {
               setPassword(event.target.value)
@@ -258,7 +258,7 @@ export function LoginPage() {
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-describedby="toggle-password-warning"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="inline-flex min-h-8.5 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                className="inline-flex min-h-8.5 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink"
               >
                 {showPassword ? (
                   <EyeOffIcon className="size-3.5" />
@@ -278,7 +278,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[7px] bg-accent-solid px-4 py-2.5 text-sm font-medium text-on-accent shadow-[0_1px_2px_rgb(16_42_82/0.22)] hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-accent-solid px-4 py-2.5 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
           >
             {submitting ? (
               <>

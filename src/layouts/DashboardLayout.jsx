@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
 import { CloseIcon } from '../components/Icons'
+import { MobileBottomTabBar } from '../components/MobileBottomTabBar'
 import { SidebarNav } from '../components/SidebarNav'
 import { Topbar } from '../components/Topbar'
 import { useAuth } from '../context/useAuth'
@@ -20,6 +21,17 @@ export function DashboardLayout() {
   const dialogRef = useRef(null)
 
   const role = profile?.role
+  const isIntern = role === 'intern'
+  const isSupervisor = role === 'supervisor'
+  const isCoordinator = role === 'coordinator'
+  const usesMinimalShell = isIntern || isSupervisor || isCoordinator
+  const workspaceClass = isIntern
+    ? 'intern-workspace flex min-h-dvh bg-surface md:bg-canvas'
+    : isSupervisor
+      ? 'supervisor-workspace flex min-h-dvh bg-surface md:bg-canvas'
+      : isCoordinator
+        ? 'coordinator-workspace flex min-h-dvh bg-surface md:bg-canvas'
+        : 'flex min-h-dvh bg-surface'
   const userRoleLabel = formatRoleLabel(role)
   const breadcrumbs = getBreadcrumbsForRoute(role, location.pathname)
 
@@ -112,12 +124,16 @@ export function DashboardLayout() {
   }, [closeMenu])
 
   return (
-    <div className="flex min-h-dvh bg-surface">
+    <div data-role={role || undefined} className={workspaceClass}>
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-rule bg-canvas md:flex">
+      <aside
+        className={`sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-rule md:flex ${
+          usesMinimalShell ? 'bg-surface' : 'bg-canvas'
+        }`}
+      >
         <div className="flex min-h-14 shrink-0 items-center border-b border-rule px-5">
           <BrandMark />
         </div>
@@ -143,7 +159,7 @@ export function DashboardLayout() {
               autoFocus
               onClick={closeMenu}
               aria-label="Close menu"
-              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[5px] border border-rule bg-surface text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-rule bg-surface text-ink hover:bg-surface-subtle"
             >
               <CloseIcon className="size-4" />
             </button>
@@ -164,12 +180,19 @@ export function DashboardLayout() {
           userRole={userRoleLabel}
           isMenuOpen={isMenuOpen}
           onOpenMenu={openMenu}
+          compactChrome={usesMinimalShell}
         />
 
-        <main className="min-w-0 flex-1 px-5 py-7 sm:px-8 sm:py-8">
+        <main
+          className={`min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-8 ${
+            usesMinimalShell ? 'pb-24 md:pb-8' : ''
+          }`}
+        >
           <Outlet />
         </main>
       </div>
+
+      {usesMinimalShell ? <MobileBottomTabBar role={role} /> : null}
     </div>
   )
 }

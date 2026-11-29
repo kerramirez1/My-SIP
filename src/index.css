@@ -18,6 +18,9 @@
   --color-success: #166534;
   --color-success-border: #15803D;
   --color-success-tint: #F0FDF4;
+  --color-warning: #B45309;
+  --color-warning-border: #FDE68A;
+  --color-warning-tint: #FFFBEB;
   --color-error: #9E1C1C;
   --color-error-border: #C92A2A;
   --color-error-tint: #FDF2F2;
@@ -2518,6 +2521,343 @@ dialog.form-dialog:has(.accomplishment-document-dialog-body) {
   color: #475569;
 }
 
+/* ==========================================================================
+   Intern, Supervisor & Coordinator Workspaces — Minimalist Institutional Theme
+   Scoped to .intern-workspace, .supervisor-workspace, and .coordinator-workspace.
+   ========================================================================== */
+
+html:has(.intern-bottom-nav) {
+  scroll-padding-block-end: calc(
+    var(--intern-bottom-nav-height, 4.25rem) + env(safe-area-inset-bottom, 0px) + 1rem
+  );
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) {
+  --intern-card-radius: 0.75rem;
+  --intern-bottom-nav-height: 4.25rem;
+
+  /* Restrained institutional palette: 90% crisp paper/neutral, 8% ink, 2% RSU cobalt */
+  --intern-canvas-light: #f7f8fa;
+  --intern-canvas-dark: #11151d;
+  --intern-surface-light: #ffffff;
+  --intern-surface-dark: #161b26;
+  --intern-surface-subtle-light: #f7f8fa;
+  --intern-surface-subtle-dark: #1b2230;
+  --intern-ink-light: #14181f;
+  --intern-ink-dark: #f1f4f9;
+  --intern-ink-muted-light: #5f6a7d;
+  --intern-ink-muted-dark: #939eb0;
+  --intern-rule-light: #e6e8ec;
+  --intern-rule-dark: #252e3d;
+  --intern-input-border-light: #cfd5df;
+  --intern-input-border-dark: #39465c;
+  --intern-accent-light: #18498c;
+  --intern-accent-dark: #5c98e8;
+  --intern-accent-hover-light: #12386b;
+  --intern-accent-hover-dark: #84b4f5;
+  --intern-accent-tint-light: #eef4fb;
+  --intern-accent-tint-dark: #16243a;
+  --intern-accent-solid-light: #18498c;
+  --intern-accent-solid-dark: #2563b8;
+  --intern-accent-solid-hover-light: #12386b;
+  --intern-accent-solid-hover-dark: #1d529c;
+  --intern-success-light: #166534;
+  --intern-success-dark: #86efac;
+  --intern-success-border-light: #bbf7d0;
+  --intern-success-border-dark: #2e7d4f;
+  --intern-success-tint-light: #f0fdf4;
+  --intern-success-tint-dark: #11261b;
+  --intern-warning-light: #92400e;
+  --intern-warning-dark: #fcd34d;
+  --intern-warning-border-light: #fde68a;
+  --intern-warning-border-dark: #b45309;
+  --intern-warning-tint-light: #fffbeb;
+  --intern-warning-tint-dark: #29200b;
+  --intern-error-light: #b91c1c;
+  --intern-error-dark: #fca5a5;
+  --intern-error-border-light: #fecaca;
+  --intern-error-border-dark: #5c242e;
+  --intern-error-tint-light: #fef2f2;
+  --intern-error-tint-dark: #2a161b;
+
+  --color-canvas: var(--intern-canvas-light);
+  --color-surface: var(--intern-surface-light);
+  --color-surface-subtle: var(--intern-surface-subtle-light);
+  --color-ink: var(--intern-ink-light);
+  --color-ink-muted: var(--intern-ink-muted-light);
+  --color-rule: var(--intern-rule-light);
+  --color-input-border: var(--intern-input-border-light);
+  --color-accent: var(--intern-accent-light);
+  --color-accent-hover: var(--intern-accent-hover-light);
+  --color-accent-tint: var(--intern-accent-tint-light);
+  --color-accent-solid: var(--intern-accent-solid-light);
+  --color-accent-solid-hover: var(--intern-accent-solid-hover-light);
+  --color-success: var(--intern-success-light);
+  --color-success-border: var(--intern-success-border-light);
+  --color-success-tint: var(--intern-success-tint-light);
+  --color-warning: var(--intern-warning-light);
+  --color-warning-border: var(--intern-warning-border-light);
+  --color-warning-tint: var(--intern-warning-tint-light);
+  --color-error: var(--intern-error-light);
+  --color-error-border: var(--intern-error-border-light);
+  --color-error-tint: var(--intern-error-tint-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) {
+    --color-canvas: var(--intern-canvas-dark);
+    --color-surface: var(--intern-surface-dark);
+    --color-surface-subtle: var(--intern-surface-subtle-dark);
+    --color-ink: var(--intern-ink-dark);
+    --color-ink-muted: var(--intern-ink-muted-dark);
+    --color-rule: var(--intern-rule-dark);
+    --color-input-border: var(--intern-input-border-dark);
+    --color-accent: var(--intern-accent-dark);
+    --color-accent-hover: var(--intern-accent-hover-dark);
+    --color-accent-tint: var(--intern-accent-tint-dark);
+    --color-accent-solid: var(--intern-accent-solid-dark);
+    --color-accent-solid-hover: var(--intern-accent-solid-hover-dark);
+    --color-success: var(--intern-success-dark);
+    --color-success-border: var(--intern-success-border-dark);
+    --color-success-tint: var(--intern-success-tint-dark);
+    --color-warning: var(--intern-warning-dark);
+    --color-warning-border: var(--intern-warning-border-dark);
+    --color-warning-tint: var(--intern-warning-tint-dark);
+    --color-error: var(--intern-error-dark);
+    --color-error-border: var(--intern-error-border-dark);
+    --color-error-tint: var(--intern-error-tint-dark);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) :is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) {
+  --color-canvas: var(--intern-canvas-light);
+  --color-surface: var(--intern-surface-light);
+  --color-surface-subtle: var(--intern-surface-subtle-light);
+  --color-ink: var(--intern-ink-light);
+  --color-ink-muted: var(--intern-ink-muted-light);
+  --color-rule: var(--intern-rule-light);
+  --color-input-border: var(--intern-input-border-light);
+  --color-accent: var(--intern-accent-light);
+  --color-accent-hover: var(--intern-accent-hover-light);
+  --color-accent-tint: var(--intern-accent-tint-light);
+  --color-accent-solid: var(--intern-accent-solid-light);
+  --color-accent-solid-hover: var(--intern-accent-solid-hover-light);
+  --color-success: var(--intern-success-light);
+  --color-success-border: var(--intern-success-border-light);
+  --color-success-tint: var(--intern-success-tint-light);
+  --color-warning: var(--intern-warning-light);
+  --color-warning-border: var(--intern-warning-border-light);
+  --color-warning-tint: var(--intern-warning-tint-light);
+  --color-error: var(--intern-error-light);
+  --color-error-border: var(--intern-error-border-light);
+  --color-error-tint: var(--intern-error-tint-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) {
+  --color-canvas: var(--intern-canvas-dark);
+  --color-surface: var(--intern-surface-dark);
+  --color-surface-subtle: var(--intern-surface-subtle-dark);
+  --color-ink: var(--intern-ink-dark);
+  --color-ink-muted: var(--intern-ink-muted-dark);
+  --color-rule: var(--intern-rule-dark);
+  --color-input-border: var(--intern-input-border-dark);
+  --color-accent: var(--intern-accent-dark);
+  --color-accent-hover: var(--intern-accent-hover-dark);
+  --color-accent-tint: var(--intern-accent-tint-dark);
+  --color-accent-solid: var(--intern-accent-solid-dark);
+  --color-accent-solid-hover: var(--intern-accent-solid-hover-dark);
+  --color-success: var(--intern-success-dark);
+  --color-success-border: var(--intern-success-border-dark);
+  --color-success-tint: var(--intern-success-tint-dark);
+  --color-warning: var(--intern-warning-dark);
+  --color-warning-border: var(--intern-warning-border-dark);
+  --color-warning-tint: var(--intern-warning-tint-dark);
+  --color-error: var(--intern-error-dark);
+  --color-error-border: var(--intern-error-border-dark);
+  --color-error-tint: var(--intern-error-tint-dark);
+}
+
+@supports (color: light-dark(white, black)) {
+  :is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) {
+    --color-canvas: light-dark(var(--intern-canvas-light), var(--intern-canvas-dark));
+    --color-surface: light-dark(var(--intern-surface-light), var(--intern-surface-dark));
+    --color-surface-subtle: light-dark(var(--intern-surface-subtle-light), var(--intern-surface-subtle-dark));
+    --color-ink: light-dark(var(--intern-ink-light), var(--intern-ink-dark));
+    --color-ink-muted: light-dark(var(--intern-ink-muted-light), var(--intern-ink-muted-dark));
+    --color-rule: light-dark(var(--intern-rule-light), var(--intern-rule-dark));
+    --color-input-border: light-dark(var(--intern-input-border-light), var(--intern-input-border-dark));
+    --color-accent: light-dark(var(--intern-accent-light), var(--intern-accent-dark));
+    --color-accent-hover: light-dark(var(--intern-accent-hover-light), var(--intern-accent-hover-dark));
+    --color-accent-tint: light-dark(var(--intern-accent-tint-light), var(--intern-accent-tint-dark));
+    --color-accent-solid: light-dark(var(--intern-accent-solid-light), var(--intern-accent-solid-dark));
+    --color-accent-solid-hover: light-dark(var(--intern-accent-solid-hover-light), var(--intern-accent-solid-hover-dark));
+    --color-success: light-dark(var(--intern-success-light), var(--intern-success-dark));
+    --color-success-border: light-dark(var(--intern-success-border-light), var(--intern-success-border-dark));
+    --color-success-tint: light-dark(var(--intern-success-tint-light), var(--intern-success-tint-dark));
+    --color-warning: light-dark(var(--intern-warning-light), var(--intern-warning-dark));
+    --color-warning-border: light-dark(var(--intern-warning-border-light), var(--intern-warning-border-dark));
+    --color-warning-tint: light-dark(var(--intern-warning-tint-light), var(--intern-warning-tint-dark));
+    --color-error: light-dark(var(--intern-error-light), var(--intern-error-dark));
+    --color-error-border: light-dark(var(--intern-error-border-light), var(--intern-error-border-dark));
+    --color-error-tint: light-dark(var(--intern-error-tint-light), var(--intern-error-tint-dark));
+  }
+}
+
+/* Quiet hairline container without generic heavy drop shadows */
+.intern-card {
+  border-radius: var(--intern-card-radius);
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-surface);
+}
+
+/* Quiet inline status treatment inside Intern, Supervisor & Coordinator Workspaces */
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge {
+  border-color: transparent;
+  background-color: transparent;
+  padding-inline: 0;
+  padding-block: 0.125rem;
+  font-weight: 500;
+  gap: 0.375rem;
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge[data-status="pending"] {
+  color: var(--color-warning);
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge[data-status="saved_draft"] {
+  color: var(--color-accent);
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge[data-status="approved"] {
+  color: var(--color-success);
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge[data-status="returned"] {
+  color: var(--color-error);
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) .status-badge[data-status="rejected"] {
+  border-color: var(--color-rejected-border);
+  background-color: var(--color-rejected-bg);
+  color: var(--color-on-accent);
+  padding-inline: 0.5rem;
+  border-radius: 9999px;
+}
+
+:is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) dialog.form-dialog {
+  border-radius: 1rem;
+}
+
+/* Bottom-docked sheet feel on narrow mobile screens */
+@media (max-width: 39.999rem) {
+  :is(.intern-workspace, .supervisor-workspace, .coordinator-workspace) dialog.form-dialog[open] {
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inline-size: 100dvw;
+    max-block-size: 90dvh;
+    margin-block: 0;
+    margin-inline: auto;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .supervisor-workspace dialog.review-drawer-dialog {
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inset-inline: 0;
+    inline-size: 100dvw;
+    block-size: 92dvh;
+    max-block-size: 92dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    border-block-start: 1px solid var(--color-rule);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 100%;
+    }
+  }
+
+  .supervisor-workspace dialog.review-drawer-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .supervisor-workspace dialog.review-drawer-dialog[open]:where(:not([data-closing])) {
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 0;
+
+      @starting-style {
+        translate: 0 100%;
+      }
+    }
+  }
+}
+
+/* Minimalist Mobile Bottom Tab Bar (hairline border, centered top active bar, safe-area aware) */
+.intern-bottom-nav {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 30;
+  border-block-start: 1px solid var(--color-rule);
+  background-color: var(--color-surface);
+  padding-block-start: 0.25rem;
+  padding-block-end: max(0.375rem, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(0.25rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.25rem, env(safe-area-inset-right, 0px));
+}
+
+.intern-bottom-nav-list {
+  display: grid;
+  grid-template-columns: repeat(var(--bottom-nav-cols, 5), minmax(0, 1fr));
+  gap: 0.125rem;
+  margin: 0 auto;
+  max-inline-size: 32rem;
+  padding: 0;
+  list-style: none;
+}
+
+.intern-bottom-nav-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-block-size: max(3rem, var(--target-size));
+  padding: 0.375rem 0.125rem 0.25rem;
+  border-radius: 0.5rem;
+  color: var(--color-ink-muted);
+  font-size: clamp(0.625rem, 0.45rem + 0.85vw, 0.72rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 140ms ease-out;
+}
+
+.intern-bottom-nav-link:hover {
+  color: var(--color-ink);
+}
+
+.intern-bottom-nav-link[aria-current="page"] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.intern-bottom-nav-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 1.25rem;
+  block-size: 0.125rem;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-btn-spinner {
     animation-duration: 2.5s;
@@ -2529,6 +2869,14 @@ dialog.form-dialog:has(.accomplishment-document-dialog-body) {
   .auth-brand-panel {
     background-image: none;
     border-inline-end: 1px solid CanvasText;
+  }
+
+  .intern-bottom-nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+
+  .intern-bottom-nav-link[aria-current="page"]::before {
+    background-color: Highlight;
   }
 
   .auth-card {

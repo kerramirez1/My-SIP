@@ -68,20 +68,25 @@ export function PriorityBadge({ priority }) {
 export function CoordinatorStatusPill({ statusKey, compact = false }) {
   const meta =
     DISPLAY_STATUS_META[statusKey] ?? DISPLAY_STATUS_META.pending
+  const textColor =
+    statusKey === 'approved'
+      ? 'text-success'
+      : statusKey === 'returned' || statusKey === 'rejected'
+        ? 'text-error'
+        : statusKey === 'pending' || statusKey === 'saved_not_submitted'
+          ? 'text-accent'
+          : 'text-ink-muted'
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 border font-medium whitespace-nowrap ${
-        compact
-          ? 'rounded-full px-2.5 py-0.5 text-[11px]'
-          : 'rounded-[5px] px-2.5 py-0.5 text-xs'
-      } ${meta.className}`}
+      className={`inline-flex items-center gap-1.5 font-medium whitespace-nowrap ${
+        compact ? 'text-xs' : 'text-xs'
+      } ${textColor}`}
     >
-      {compact ? (
-        <span
-          aria-hidden="true"
-          className="size-1.5 shrink-0 rounded-full bg-current opacity-80"
-        />
-      ) : null}
+      <span
+        aria-hidden="true"
+        className="size-1.5 shrink-0 rounded-full bg-current"
+      />
       <span>{compact ? meta.shortLabel : meta.label}</span>
     </span>
   )

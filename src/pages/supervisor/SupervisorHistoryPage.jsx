@@ -20,18 +20,27 @@ export function SupervisorHistoryPage() {
   const [documentItem, setDocumentItem] = useState(null)
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <header>
-        <h1
-          id="main-content"
-          tabIndex={-1}
-          className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
-        >
-          Review History
-        </h1>
-        <p className="mt-1.5 max-w-[62ch] text-sm leading-[1.55] text-ink-muted">
-          Your latest 10 reviewed submissions across assigned interns
-        </p>
+    <div className="max-w-5xl space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1
+            id="main-content"
+            tabIndex={-1}
+            className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+          >
+            Review History
+          </h1>
+          <p className="mt-1 max-w-[60ch] text-sm leading-[1.55] text-ink-muted">
+            Your latest 10 reviewed submissions, decisions, and feedback remarks
+            across assigned interns.
+          </p>
+        </div>
+        {!loading ? (
+          <span className="text-xs font-medium tabular-nums text-ink-muted">
+            {reviewHistory.length}{' '}
+            {reviewHistory.length === 1 ? 'review' : 'reviews'}
+          </span>
+        ) : null}
       </header>
 
       {loadError ? (
@@ -42,7 +51,7 @@ export function SupervisorHistoryPage() {
           <button
             type="button"
             onClick={reload}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Retry
           </button>
@@ -50,38 +59,83 @@ export function SupervisorHistoryPage() {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-[6px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted">
+        <div className="intern-card flex items-center gap-3 px-5 py-14 text-sm text-ink-muted">
           <progress
             aria-label="Loading review history"
             className="loading-spinner"
           />
           <span>Loading assigned interns and pending submissions…</span>
         </div>
+      ) : reviewHistory.length === 0 ? (
+        <div className="intern-card px-5 py-10 text-sm text-ink-muted">
+          No reviews completed yet.
+        </div>
       ) : (
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-            <div>
-              <h2
-                id="recent-reviews-heading"
-                className="text-sm font-semibold text-ink"
-              >
-                Recent Reviews
-              </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Your latest 10 reviewed submissions across assigned interns
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-ink-muted">
-              {reviewHistory.length}{' '}
-              {reviewHistory.length === 1 ? 'review' : 'reviews'}
-            </span>
+        <section aria-labelledby="recent-reviews-heading">
+          <h2 id="recent-reviews-heading" className="visually-hidden">
+            Recent Reviews
+          </h2>
+
+          {/* Mobile Hairline History List (< md) */}
+          <div className="divide-y divide-rule border-y border-rule md:hidden">
+            {reviewHistory.map((item) => {
+              const reviewedDateIso = extractIsoDatePart(item.reviewedAt)
+              const hasAttentionRemark =
+                item.status === 'returned' || item.status === 'rejected'
+
+              return (
+                <article key={item.key} className="space-y-2 py-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-ink">
+                      {item.internName}
+                    </p>
+                    <span className="text-xs tabular-nums text-ink-muted">
+                      {reviewedDateIso ? (
+                        <time dateTime={reviewedDateIso}>
+                          {formatCalendarDate(reviewedDateIso)}
+                        </time>
+                      ) : (
+                        '—'
+                      )}
+                    </span>
+                  </div>
+
+                  <p className="text-sm leading-snug text-ink">
+                    <span className="text-ink-muted">{item.typeLabel} · </span>
+                    {item.summaryLabel}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <StatusBadge status={item.status} />
+                    {item.type === 'accomplishments' && item.row ? (
+                      <button
+                        type="button"
+                        onClick={() => setDocumentItem(item)}
+                        className="inline-flex min-h-8 items-center justify-center rounded-[7px] border border-input-border bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                      >
+                        View document
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {item.remarks?.trim() ? (
+                    <div
+                      className={`rounded-lg border px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-line ${
+                        hasAttentionRemark
+                          ? 'border-error-border border-s-[3px] border-s-error bg-error-tint text-ink'
+                          : 'border-rule border-s-[3px] border-s-input-border bg-surface-subtle text-ink-muted'
+                      }`}
+                    >
+                      {item.remarks}
+                    </div>
+                  ) : null}
+                </article>
+              )
+            })}
           </div>
 
-          {reviewHistory.length === 0 ? (
-            <div className="px-5 py-10 text-sm text-ink-muted">
-              No reviews completed yet.
-            </div>
-          ) : (
+          {/* Laptop / Desktop Table (md+) */}
+          <div className="intern-card hidden overflow-hidden md:block">
             <div
               tabIndex={0}
               role="region"
@@ -162,7 +216,7 @@ export function SupervisorHistoryPage() {
                             <button
                               type="button"
                               onClick={() => setDocumentItem(item)}
-                              className="inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-[5px] border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                              className="inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-[8px] border border-input-border bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
                             >
                               View document
                             </button>
@@ -176,14 +230,17 @@ export function SupervisorHistoryPage() {
                 </tbody>
               </table>
             </div>
-          )}
+          </div>
         </section>
       )}
 
       <AccomplishmentDocumentDialog
         open={Boolean(documentItem)}
         onClose={() => setDocumentItem(null)}
-        rows={documentItem?.weekRows ?? (documentItem?.row ? [documentItem.row] : null)}
+        rows={
+          documentItem?.weekRows ??
+          (documentItem?.row ? [documentItem.row] : null)
+        }
         row={documentItem?.row ?? null}
         weekOf={documentItem?.row?.week_of ?? ''}
         weeklyReflection={documentItem?.weeklyReflection ?? null}

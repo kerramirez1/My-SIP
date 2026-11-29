@@ -4,6 +4,7 @@ import {
   formatDecimalHours,
   formatDurationMinutes,
 } from '../../lib/attendanceUtils'
+import { getUserInitials } from '../../lib/roleRoutes'
 import {
   formatInternshipTypeLabel,
   resolveHostOrganizationName,
@@ -20,18 +21,27 @@ export function SupervisorInternsPage() {
     useSupervisorData(supervisorId)
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <header>
-        <h1
-          id="main-content"
-          tabIndex={-1}
-          className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
-        >
-          My Interns
-        </h1>
-        <p className="mt-1.5 max-w-[62ch] text-sm leading-[1.55] text-ink-muted">
-          Approved break-adjusted attendance hours and overall progress
-        </p>
+    <div className="max-w-5xl space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1
+            id="main-content"
+            tabIndex={-1}
+            className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+          >
+            My Interns
+          </h1>
+          <p className="mt-1 max-w-[60ch] text-sm leading-[1.55] text-ink-muted">
+            Approved break-adjusted attendance hours and overall internship
+            completion progress.
+          </p>
+        </div>
+        {!loading ? (
+          <span className="text-xs font-medium tabular-nums text-ink-muted">
+            {internProgressRows.length}{' '}
+            {internProgressRows.length === 1 ? 'intern' : 'interns'}
+          </span>
+        ) : null}
       </header>
 
       {loadError ? (
@@ -42,7 +52,7 @@ export function SupervisorInternsPage() {
           <button
             type="button"
             onClick={reload}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Retry
           </button>
@@ -50,38 +60,93 @@ export function SupervisorInternsPage() {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-[6px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted">
+        <div className="intern-card flex items-center gap-3 px-5 py-14 text-sm text-ink-muted">
           <progress
             aria-label="Loading assigned interns"
             className="loading-spinner"
           />
           <span>Loading assigned interns and pending submissions…</span>
         </div>
+      ) : internProgressRows.length === 0 ? (
+        <div className="intern-card px-5 py-10 text-sm text-ink-muted">
+          No interns assigned to you yet.
+        </div>
       ) : (
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-            <div>
-              <h2
-                id="my-interns-heading"
-                className="text-sm font-semibold text-ink"
-              >
-                My Interns
-              </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Approved break-adjusted attendance hours and overall progress
-              </p>
-            </div>
-            <span className="text-xs tabular-nums text-ink-muted">
-              {internProgressRows.length}{' '}
-              {internProgressRows.length === 1 ? 'intern' : 'interns'}
-            </span>
+        <section aria-labelledby="my-interns-heading">
+          <h2 id="my-interns-heading" className="visually-hidden">
+            Assigned Interns Roster
+          </h2>
+
+          {/* Mobile Hairline Roster (< md) */}
+          <div className="divide-y divide-rule border-y border-rule md:hidden">
+            {internProgressRows.map((intern) => {
+              const hostOrg = resolveHostOrganizationName(intern)
+              const placementSubline = [
+                intern.student_id_no,
+                intern.department_office?.trim() || hostOrg,
+                formatInternshipTypeLabel(intern.internship_type),
+              ]
+                .filter(Boolean)
+                .join(' · ')
+
+              return (
+                <article key={intern.id} className="space-y-3 py-4">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-semibold text-accent"
+                    >
+                      {getUserInitials(intern.full_name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {intern.full_name}
+                        </p>
+                        <span
+                          className={`shrink-0 text-xs font-semibold tabular-nums ${
+                            intern.isComplete ? 'text-success' : 'text-ink'
+                          }`}
+                        >
+                          {intern.progressPercent.toFixed(1)}%
+                        </span>
+                      </div>
+                      {placementSubline ? (
+                        <p className="mt-0.5 truncate text-xs text-ink-muted">
+                          {placementSubline}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <progress
+                    value={intern.approvedHours}
+                    max={intern.requiredHours}
+                    aria-label={`Internship progress for ${intern.full_name}`}
+                    className={`internship-progress${intern.isComplete ? ' is-complete' : ''}`}
+                  />
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums">
+                    <span className="text-ink-muted">
+                      <strong className="font-medium text-ink">
+                        {formatDecimalHours(intern.approvedMinutes)}
+                      </strong>{' '}
+                      of {intern.requiredHours} hrs (
+                      {formatDurationMinutes(intern.approvedMinutes)})
+                    </span>
+                    {intern.isComplete ? (
+                      <span className="font-medium text-success">
+                        Completed
+                      </span>
+                    ) : null}
+                  </div>
+                </article>
+              )
+            })}
           </div>
 
-          {internProgressRows.length === 0 ? (
-            <div className="px-5 py-10 text-sm text-ink-muted">
-              No interns assigned to you yet.
-            </div>
-          ) : (
+          {/* Laptop / Desktop Table (md+) */}
+          <div className="intern-card hidden overflow-hidden md:block">
             <div
               tabIndex={0}
               role="region"
@@ -99,12 +164,12 @@ export function SupervisorInternsPage() {
                       Student ID
                     </th>
                     <th scope="col" className="w-56">
-                      Host Organization / Institution
+                      Host Organization / Office
                     </th>
                     <th scope="col" className="w-36">
                       Approved hours
                     </th>
-                    <th scope="col" className="w-32">
+                    <th scope="col" className="w-28">
                       Required
                     </th>
                     <th scope="col" className="w-48">
@@ -133,15 +198,23 @@ export function SupervisorInternsPage() {
                     return (
                       <tr key={intern.id}>
                         <td data-label="Intern">
-                          <div className="min-w-0">
-                            <p className="font-medium text-ink">
-                              {intern.full_name}
-                            </p>
-                            {academicMeta ? (
-                              <p className="mt-0.5 text-xs text-ink-muted">
-                                {academicMeta}
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-semibold text-accent"
+                            >
+                              {getUserInitials(intern.full_name)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-medium text-ink">
+                                {intern.full_name}
                               </p>
-                            ) : null}
+                              {academicMeta ? (
+                                <p className="mt-0.5 text-xs text-ink-muted">
+                                  {academicMeta}
+                                </p>
+                              ) : null}
+                            </div>
                           </div>
                         </td>
                         <td
@@ -151,7 +224,7 @@ export function SupervisorInternsPage() {
                           {intern.student_id_no || '—'}
                         </td>
                         <td
-                          data-label="Host Organization / Institution"
+                          data-label="Host Organization / Office"
                           className="text-sm text-ink-muted"
                         >
                           <div className="min-w-0">
@@ -185,9 +258,20 @@ export function SupervisorInternsPage() {
                         <td data-label="Progress">
                           <div className="min-w-[8.5rem] space-y-1.5">
                             <div className="flex items-baseline justify-between gap-2 text-xs tabular-nums">
-                              <span className="font-semibold text-ink">
+                              <span
+                                className={`font-semibold ${
+                                  intern.isComplete
+                                    ? 'text-success'
+                                    : 'text-ink'
+                                }`}
+                              >
                                 {intern.progressPercent.toFixed(1)}%
                               </span>
+                              {intern.isComplete ? (
+                                <span className="font-medium text-success">
+                                  Complete
+                                </span>
+                              ) : null}
                             </div>
                             <progress
                               value={intern.approvedHours}
@@ -203,7 +287,7 @@ export function SupervisorInternsPage() {
                 </tbody>
               </table>
             </div>
-          )}
+          </div>
         </section>
       )}
     </div>

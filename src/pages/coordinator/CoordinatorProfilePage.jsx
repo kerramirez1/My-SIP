@@ -4,6 +4,7 @@ import { FormField } from '../../components/FormField'
 import { EditIcon } from '../../components/Icons'
 import { SubmissionDialog } from '../../components/SubmissionDialog'
 import { useAuth } from '../../context/useAuth'
+import { getUserInitials } from '../../lib/roleRoutes'
 import { supabase } from '../../lib/supabaseClient'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useFormValidationSync } from '../../lib/useFormValidationSync'
@@ -110,14 +111,14 @@ function EditCoordinatorNameForm({
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
           >
             {saving ? 'Saving…' : 'Save name'}
           </button>
@@ -209,84 +210,98 @@ export function CoordinatorProfilePage() {
     )
   }
 
+  const displayName = profile?.full_name?.trim() || 'SIP Coordinator'
+  const initials = getUserInitials(displayName)
+  const officeName =
+    profile?.company_name?.trim() || 'Student Internship Program Office'
+
   const profileRows = [
     { label: 'Full name', value: profile?.full_name?.trim() || '—' },
     { label: 'Email address', value: user?.email || '—' },
     { label: 'Role', value: 'SIP Coordinator' },
-    {
-      label: 'Department / Organization',
-      value: profile?.company_name?.trim() || 'Student Internship Program Office',
-    },
+    { label: 'Department / Organization', value: officeName },
   ]
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <header>
-        <h1
-          id="main-content"
-          tabIndex={-1}
-          className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+    <div className="max-w-4xl space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-tint text-sm font-semibold text-accent"
+          >
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <h1
+              id="main-content"
+              tabIndex={-1}
+              className="ledger-title truncate text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+            >
+              {displayName}
+            </h1>
+            <p className="mt-0.5 truncate text-xs text-ink-muted">
+              {user?.email || '—'}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-ink-muted">
+              SIP Coordinator · {officeName}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setNameSuccess('')
+            setEditDialogOpen(true)
+          }}
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-input-border bg-surface px-3.5 text-xs font-medium text-ink hover:bg-surface-subtle"
         >
-          My Profile
-        </h1>
-        <p className="mt-1.5 max-w-[64ch] text-sm leading-[1.55] text-ink-muted">
-          Manage your SIP Coordinator display name and account sign-in password.
-        </p>
+          <EditIcon className="size-3.5" />
+          <span>Edit name</span>
+        </button>
       </header>
 
       {nameSuccess ? (
         <AlertMessage message={nameSuccess} variant="success" />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">
-                Coordinator Account
-              </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Administrative profile details shown across the portal
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setNameSuccess('')
-                setEditDialogOpen(true)
-              }}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-            >
-              <EditIcon className="size-3.5" />
-              <span>Edit name</span>
-            </button>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <section className="intern-card overflow-hidden">
+          <div className="border-b border-rule px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-ink">
+              Coordinator Account
+            </h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Administrative profile details shown across the portal
+            </p>
           </div>
 
-          <dl className="divide-y divide-rule">
+          <dl className="divide-y divide-rule px-5">
             {profileRows.map((item) => (
               <div
                 key={item.label}
-                className="grid grid-cols-1 gap-1 px-5 py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-baseline sm:gap-4"
+                className="flex flex-col justify-between gap-1 py-3.5 min-[360px]:flex-row min-[360px]:items-baseline min-[360px]:gap-4"
               >
-                <dt className="text-xs font-medium text-ink-muted">
-                  {item.label}
-                </dt>
-                <dd className="break-words text-sm font-medium text-ink">
+                <dt className="text-xs text-ink-muted">{item.label}</dt>
+                <dd className="break-words text-sm font-medium text-ink min-[360px]:text-end">
                   {item.value}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <p className="border-t border-rule bg-surface-subtle px-5 py-3 text-xs leading-[1.5] text-ink-muted">
+          <p className="border-t border-rule bg-surface-subtle/60 px-5 py-3 text-xs leading-[1.55] text-ink-muted">
             Coordinator access covers account provisioning, program monitoring,
             submission oversight, and consolidated reporting.
           </p>
         </section>
 
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-ink">Change password</h2>
+        <section className="intern-card overflow-hidden">
+          <div className="border-b border-rule px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-ink">
+              Account security
+            </h2>
             <p className="mt-0.5 text-xs leading-[1.45] text-ink-muted">
               Update your account password to keep program records secure.
             </p>
@@ -377,7 +392,7 @@ export function CoordinatorProfilePage() {
               <button
                 type="submit"
                 disabled={passwordSaving}
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-[5px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
+                className="inline-flex min-h-10 w-full items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
               >
                 {passwordSaving ? 'Updating password…' : 'Update password'}
               </button>

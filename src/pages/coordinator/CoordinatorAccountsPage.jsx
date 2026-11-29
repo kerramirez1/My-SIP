@@ -6,6 +6,7 @@ import { SubmissionDialog } from '../../components/SubmissionDialog'
 import { useAuth } from '../../context/useAuth'
 import { extractEdgeFunctionError } from '../../lib/edgeFunctionUtils'
 import { DEFAULT_REQUIRED_INTERNSHIP_HOURS } from '../../lib/internDashboardUtils'
+import { getUserInitials } from '../../lib/roleRoutes'
 import {
   formatInternshipPeriod,
   formatInternshipTypeLabel,
@@ -42,23 +43,28 @@ const ROLE_LABELS = {
 const AUDIT_ACTION_META = {
   created: {
     label: 'Created',
-    className: 'border-accent/40 bg-accent-tint text-accent',
+    dot: 'bg-accent',
+    text: 'text-accent',
   },
   updated: {
     label: 'Updated',
-    className: 'border-rule bg-surface-subtle text-ink-muted',
+    dot: 'bg-ink-muted',
+    text: 'text-ink-muted',
   },
   deactivated: {
     label: 'Deactivated',
-    className: 'border-error-border/40 bg-error-tint text-error',
+    dot: 'bg-warning',
+    text: 'text-warning',
   },
   reactivated: {
     label: 'Reactivated',
-    className: 'border-success-border/45 bg-success-tint text-success',
+    dot: 'bg-success',
+    text: 'text-success',
   },
   deleted: {
     label: 'Deleted',
-    className: 'border-rejected-border bg-rejected-bg text-on-accent',
+    dot: 'bg-error',
+    text: 'text-error',
   },
 }
 
@@ -682,6 +688,7 @@ export function CoordinatorAccountsPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [createdCredentials, setCreatedCredentials] = useState(null)
   const [actionBanner, setActionBanner] = useState('')
+  const [activeAccountsTab, setActiveAccountsTab] = useState('accounts')
   const [roleFilter, setRoleFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -904,7 +911,7 @@ export function CoordinatorAccountsPage() {
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-[10px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover sm:self-auto"
         >
           <PlusIcon className="size-4" />
           <span>Create account</span>
@@ -919,7 +926,7 @@ export function CoordinatorAccountsPage() {
         <section
           role="status"
           aria-live="polite"
-          className="rounded-[6px] border border-success-border bg-success-tint p-5 text-sm text-ink"
+          className="rounded-[12px] border border-success-border bg-success-tint p-5 text-sm text-ink"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-3">
@@ -985,7 +992,7 @@ export function CoordinatorAccountsPage() {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-[6px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted">
+        <div className="intern-card flex items-center gap-3 px-5 py-14 text-sm text-ink-muted">
           <progress
             aria-label="Loading portal accounts"
             className="loading-spinner"
@@ -996,7 +1003,7 @@ export function CoordinatorAccountsPage() {
         <>
           <section
             aria-label="Account counts"
-            className="dashboard-metric-wrap overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="dashboard-metric-wrap intern-card overflow-hidden"
           >
             <dl className="dashboard-metric-grid">
               <div className="dashboard-metric-cell">
@@ -1048,8 +1055,48 @@ export function CoordinatorAccountsPage() {
             </dl>
           </section>
 
-          <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-surface-subtle px-5 py-3.5">
+          <div
+            role="tablist"
+            aria-label="Account management sections"
+            className="-mx-1 flex items-center gap-5 overflow-x-auto border-b border-rule px-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeAccountsTab === 'accounts'}
+              onClick={() => setActiveAccountsTab('accounts')}
+              className={`relative -mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-2.5 text-xs transition-colors sm:text-sm ${
+                activeAccountsTab === 'accounts'
+                  ? 'border-accent font-semibold text-accent'
+                  : 'border-transparent font-medium text-ink-muted hover:text-ink'
+              }`}
+            >
+              <span>Portal accounts</span>
+              <span className="tabular-nums opacity-80">
+                ({visibleAccounts.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeAccountsTab === 'audit'}
+              onClick={() => setActiveAccountsTab('audit')}
+              className={`relative -mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-2.5 text-xs transition-colors sm:text-sm ${
+                activeAccountsTab === 'audit'
+                  ? 'border-accent font-semibold text-accent'
+                  : 'border-transparent font-medium text-ink-muted hover:text-ink'
+              }`}
+            >
+              <span>Audit trail</span>
+              <span className="tabular-nums opacity-80">
+                ({derived.auditLogs.length})
+              </span>
+            </button>
+          </div>
+
+          {activeAccountsTab === 'accounts' ? (
+          <section className="intern-card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-3.5">
               <div>
                 <h2
                   id="accounts-heading"
@@ -1083,8 +1130,8 @@ export function CoordinatorAccountsPage() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Name, email, student ID, host organization, office, course, or supervisor…"
-                  className="min-h-10 w-full rounded-[5px] border border-input-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/70 hover:border-ink"
+                  placeholder="Name, email, student ID, host organization, or supervisor…"
+                  className="min-h-10 w-full rounded-[10px] border border-input-border bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/70 hover:border-ink"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -1098,7 +1145,7 @@ export function CoordinatorAccountsPage() {
                   id="accounts-role-filter"
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="min-h-10 w-full rounded-[5px] border border-input-border bg-surface px-3 text-sm text-ink hover:border-ink"
+                  className="min-h-10 w-full rounded-[10px] border border-input-border bg-surface px-3 text-sm text-ink hover:border-ink"
                 >
                   <option value="all">All roles</option>
                   <option value="intern">Interns</option>
@@ -1122,7 +1169,7 @@ export function CoordinatorAccountsPage() {
                   id="accounts-status-filter"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="min-h-10 w-full rounded-[5px] border border-input-border bg-surface px-3 text-sm text-ink hover:border-ink"
+                  className="min-h-10 w-full rounded-[10px] border border-input-border bg-surface px-3 text-sm text-ink hover:border-ink"
                 >
                   <option value="all">All statuses</option>
                   <option value="active">Active</option>
@@ -1138,185 +1185,247 @@ export function CoordinatorAccountsPage() {
                   : 'No accounts match the current search or filters.'}
               </div>
             ) : (
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="accounts-heading"
-                className="table-wrapper"
-              >
-                <table className="submission-table is-compact">
-                  <caption className="visually-hidden">
-                    Registered portal accounts ordered by role and name
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Name</th>
-                      <th scope="col" className="w-28">
-                        Role
-                      </th>
-                      <th scope="col" className="w-28">
-                        Status
-                      </th>
-                      <th scope="col" className="w-32">
-                        Student ID
-                      </th>
-                      <th scope="col" className="w-48">
-                        Host Organization / Institution
-                      </th>
-                      <th scope="col" className="w-40">
-                        Supervisor
-                      </th>
-                      <th scope="col" className="w-28">
-                        Required
-                      </th>
-                      <th scope="col" className="w-40">
-                        Internship period
-                      </th>
-                      <th scope="col" className="col-action w-28">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleAccounts.map((account) => {
-                      const isIntern = account.role === 'intern'
-                      const isActive = account.is_active !== false
-                      const supervisorName =
-                        isIntern && account.supervisor_id
-                          ? (derived.profileById.get(account.supervisor_id)
-                              ?.full_name ?? '—')
-                          : '—'
-                      const academicMeta = isIntern
-                        ? [
-                            [account.course, account.year_level]
-                              .filter(Boolean)
-                              .join(' – '),
-                            account.school_name,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')
+              <>
+                {/* Mobile Hairline Accounts List (< md) */}
+                <div className="divide-y divide-rule md:hidden">
+                  {visibleAccounts.map((account) => {
+                    const isIntern = account.role === 'intern'
+                    const isActive = account.is_active !== false
+                    const supervisorName =
+                      isIntern && account.supervisor_id
+                        ? (derived.profileById.get(account.supervisor_id)
+                            ?.full_name ?? '—')
                         : ''
-                      const hostOrgDisplay = resolveHostOrganizationName(account)
-                      const placementSubline = [
-                        account.department_office?.trim(),
-                        isIntern
-                          ? formatInternshipTypeLabel(account.internship_type)
-                          : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')
-                      const periodLabel = isIntern
-                        ? formatInternshipPeriod(
-                            account.internship_start_date,
-                            account.internship_end_date,
-                            formatCalendarDate,
-                          )
-                        : ''
+                    const hostOrgDisplay = resolveHostOrganizationName(account)
 
-                      return (
-                        <tr
-                          key={account.id}
-                          className={!isActive ? 'opacity-75' : undefined}
-                        >
-                          <th scope="row">
+                    return (
+                      <article
+                        key={account.id}
+                        className={`space-y-2.5 px-4 py-4 ${!isActive ? 'opacity-70' : ''}`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-semibold text-accent"
+                            >
+                              {getUserInitials(account.full_name)}
+                            </span>
                             <div className="min-w-0">
-                              <p className="font-medium text-ink">
+                              <p className="text-sm font-semibold text-ink">
                                 {account.full_name}
                                 {account.is_self ? (
-                                  <span className="ms-1.5 text-[11px] font-normal text-ink-muted">
+                                  <span className="ms-1.5 text-xs font-normal text-ink-muted">
                                     (You)
                                   </span>
                                 ) : null}
                               </p>
                               {account.email ? (
-                                <p className="mt-0.5 truncate text-xs font-normal text-ink-muted">
+                                <p className="mt-0.5 truncate text-xs text-ink-muted">
                                   {account.email}
                                 </p>
                               ) : null}
-                              {academicMeta ? (
-                                <p className="mt-0.5 text-xs font-normal text-ink-muted">
-                                  {academicMeta}
-                                </p>
-                              ) : null}
-                            </div>
-                          </th>
-                          <td
-                            data-label="Role"
-                            className="whitespace-nowrap text-xs font-medium text-ink-muted"
-                          >
-                            {ROLE_LABELS[account.role] ?? account.role}
-                          </td>
-                          <td data-label="Status">
-                            <AccountStatusBadge isActive={isActive} />
-                          </td>
-                          <td
-                            data-label="Student ID"
-                            className="whitespace-nowrap text-xs tabular-nums text-ink-muted"
-                          >
-                            {isIntern && account.student_id_no
-                              ? account.student_id_no
-                              : '—'}
-                          </td>
-                          <td
-                            data-label="Host Organization / Institution"
-                            className="text-xs text-ink-muted"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-ink">
-                                {hostOrgDisplay || '—'}
+                              <p className="mt-0.5 text-xs text-ink-muted">
+                                {ROLE_LABELS[account.role] ?? account.role}
+                                {isIntern && account.student_id_no
+                                  ? ` · ${account.student_id_no}`
+                                  : ''}
                               </p>
-                              {placementSubline ? (
-                                <p className="mt-0.5 text-[11px] text-ink-muted">
-                                  {placementSubline}
-                                </p>
-                              ) : null}
                             </div>
-                          </td>
-                          <td
-                            data-label="Supervisor"
-                            className="text-xs text-ink-muted"
+                          </div>
+                          <AccountStatusBadge isActive={isActive} />
+                        </div>
+
+                        {hostOrgDisplay || supervisorName ? (
+                          <p className="text-xs text-ink-muted">
+                            {hostOrgDisplay || '—'}
+                            {supervisorName ? ` · Sup: ${supervisorName}` : ''}
+                          </p>
+                        ) : null}
+
+                        <div className="pt-0.5">
+                          <AccountActionMenu
+                            account={account}
+                            onView={(acct) => setViewTarget(acct)}
+                            onEdit={(acct) => setEditTarget(acct)}
+                            onDeactivate={(acct) => setDeactivateTarget(acct)}
+                            onReactivate={(acct) => setReactivateTarget(acct)}
+                            onDelete={(acct) => setDeleteTarget(acct)}
+                          />
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+
+                {/* Desktop 6-Column Accounts Table (md+) */}
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="accounts-heading"
+                  className="table-wrapper hidden md:block"
+                >
+                  <table className="submission-table is-compact">
+                    <caption className="visually-hidden">
+                      Registered portal accounts ordered by role and name
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Account</th>
+                        <th scope="col">Role &amp; placement</th>
+                        <th scope="col" className="w-40">
+                          Supervisor
+                        </th>
+                        <th scope="col" className="w-40">
+                          Requirement
+                        </th>
+                        <th scope="col" className="w-28">
+                          Status
+                        </th>
+                        <th scope="col" className="col-action w-28">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleAccounts.map((account) => {
+                        const isIntern = account.role === 'intern'
+                        const isActive = account.is_active !== false
+                        const supervisorName =
+                          isIntern && account.supervisor_id
+                            ? (derived.profileById.get(account.supervisor_id)
+                                ?.full_name ?? '—')
+                            : '—'
+                        const hostOrgDisplay =
+                          resolveHostOrganizationName(account)
+                        const placementLine = [
+                          hostOrgDisplay,
+                          account.department_office?.trim(),
+                          isIntern
+                            ? formatInternshipTypeLabel(account.internship_type)
+                            : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')
+                        const periodLabel = isIntern
+                          ? formatInternshipPeriod(
+                              account.internship_start_date,
+                              account.internship_end_date,
+                              formatCalendarDate,
+                            )
+                          : ''
+
+                        return (
+                          <tr
+                            key={account.id}
+                            className={!isActive ? 'opacity-70' : undefined}
                           >
-                            {supervisorName}
-                          </td>
-                          <td
-                            data-label="Required"
-                            className="whitespace-nowrap text-xs tabular-nums text-ink-muted"
-                          >
-                            {isIntern && account.required_hours
-                              ? `${account.required_hours} hrs`
-                              : '—'}
-                          </td>
-                          <td
-                            data-label="Internship period"
-                            className="text-xs tabular-nums text-ink-muted"
-                          >
-                            {periodLabel || '—'}
-                          </td>
-                          <td data-label="Actions" className="col-action">
-                            <AccountActionMenu
-                              account={account}
-                              onView={(acct) => setViewTarget(acct)}
-                              onEdit={(acct) => setEditTarget(acct)}
-                              onDeactivate={(acct) => setDeactivateTarget(acct)}
-                              onReactivate={(acct) => setReactivateTarget(acct)}
-                              onDelete={(acct) => setDeleteTarget(acct)}
-                            />
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            <th scope="row">
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-tint text-xs font-semibold text-accent"
+                                >
+                                  {getUserInitials(account.full_name)}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate font-medium text-ink">
+                                    {account.full_name}
+                                    {account.is_self ? (
+                                      <span className="ms-1.5 text-xs font-normal text-ink-muted">
+                                        (You)
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                  {account.email ? (
+                                    <p className="mt-0.5 truncate text-xs font-normal text-ink-muted">
+                                      {account.email}
+                                    </p>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </th>
+                            <td
+                              data-label="Role & placement"
+                              className="text-xs text-ink-muted"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-medium text-ink">
+                                  {ROLE_LABELS[account.role] ?? account.role}
+                                  {isIntern && account.student_id_no ? (
+                                    <span className="ms-1.5 font-normal tabular-nums text-ink-muted">
+                                      · {account.student_id_no}
+                                    </span>
+                                  ) : null}
+                                </p>
+                                {placementLine ? (
+                                  <p
+                                    title={placementLine}
+                                    className="mt-0.5 truncate text-xs text-ink-muted"
+                                  >
+                                    {placementLine}
+                                  </p>
+                                ) : null}
+                              </div>
+                            </td>
+                            <td
+                              data-label="Supervisor"
+                              className="text-xs text-ink-muted"
+                            >
+                              {supervisorName}
+                            </td>
+                            <td
+                              data-label="Requirement"
+                              className="text-xs tabular-nums text-ink-muted"
+                            >
+                              {isIntern && account.required_hours ? (
+                                <div>
+                                  <p className="font-medium text-ink">
+                                    {account.required_hours} hrs
+                                  </p>
+                                  {periodLabel ? (
+                                    <p className="mt-0.5 text-xs text-ink-muted">
+                                      {periodLabel}
+                                    </p>
+                                  ) : null}
+                                </div>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                            <td data-label="Status">
+                              <AccountStatusBadge isActive={isActive} />
+                            </td>
+                            <td data-label="Actions" className="col-action">
+                              <AccountActionMenu
+                                account={account}
+                                onView={(acct) => setViewTarget(acct)}
+                                onEdit={(acct) => setEditTarget(acct)}
+                                onDeactivate={(acct) =>
+                                  setDeactivateTarget(acct)
+                                }
+                                onReactivate={(acct) =>
+                                  setReactivateTarget(acct)
+                                }
+                                onDelete={(acct) => setDeleteTarget(acct)}
+                              />
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
-
-          {/* Account Audit Trail */}
+          ) : (
+          /* Account Audit Trail Tab */
           <section
             aria-labelledby="audit-log-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="intern-card overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-5 py-3.5">
               <div>
                 <h2
                   id="audit-log-heading"
@@ -1340,92 +1449,136 @@ export function CoordinatorAccountsPage() {
                 No account management actions have been logged yet.
               </div>
             ) : (
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="audit-log-heading"
-                className="table-wrapper"
-              >
-                <table className="submission-table is-compact">
-                  <caption className="visually-hidden">
-                    Audit history of coordinator account management actions
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" className="w-32">
-                        Action
-                      </th>
-                      <th scope="col">Target Account</th>
-                      <th scope="col" className="w-28">
-                        Role
-                      </th>
-                      <th scope="col" className="w-40">
-                        Performed By
-                      </th>
-                      <th scope="col">Reason</th>
-                      <th scope="col" className="w-40">
-                        Date &amp; Time
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {derived.auditLogs.map((log) => {
-                      const badge =
-                        AUDIT_ACTION_META[log.action] ??
-                        AUDIT_ACTION_META.updated
-                      return (
-                        <tr key={log.id}>
-                          <td data-label="Action">
+              <>
+                {/* Mobile Hairline Audit List (< md) */}
+                <div className="divide-y divide-rule md:hidden">
+                  {derived.auditLogs.map((log) => {
+                    const badge =
+                      AUDIT_ACTION_META[log.action] ??
+                      AUDIT_ACTION_META.updated
+                    return (
+                      <article key={log.id} className="space-y-1.5 px-4 py-3.5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs font-medium ${badge.text}`}
+                          >
                             <span
-                              className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${badge.className}`}
-                            >
-                              {badge.label}
-                            </span>
-                          </td>
-                          <th scope="row">
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium text-ink">
-                                {log.target_name}
-                              </p>
-                              {log.target_email ? (
-                                <p className="mt-0.5 text-[11px] font-normal text-ink-muted">
-                                  {log.target_email}
-                                </p>
-                              ) : null}
-                            </div>
-                          </th>
-                          <td
-                            data-label="Role"
-                            className="whitespace-nowrap text-xs text-ink-muted"
-                          >
-                            {ROLE_LABELS[log.target_role] ?? log.target_role}
-                          </td>
-                          <td
-                            data-label="Performed By"
-                            className="text-xs text-ink-muted"
-                          >
-                            {log.performed_by_name}
-                          </td>
-                          <td
-                            data-label="Reason"
-                            className="text-xs text-ink-muted"
-                          >
-                            {log.reason || '—'}
-                          </td>
-                          <td
-                            data-label="Date & Time"
-                            className="whitespace-nowrap text-xs tabular-nums text-ink-muted"
-                          >
+                              aria-hidden="true"
+                              className={`size-1.5 shrink-0 rounded-full ${badge.dot}`}
+                            />
+                            <span>{badge.label}</span>
+                          </span>
+                          <span className="text-xs tabular-nums text-ink-muted">
                             {formatAuditTimestamp(log.created_at)}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </span>
+                        </div>
+                        <p className="text-sm font-medium text-ink">
+                          {log.target_name}{' '}
+                          <span className="text-xs font-normal text-ink-muted">
+                            ({ROLE_LABELS[log.target_role] ?? log.target_role})
+                          </span>
+                        </p>
+                        {log.reason ? (
+                          <p className="text-xs text-ink-muted">{log.reason}</p>
+                        ) : null}
+                      </article>
+                    )
+                  })}
+                </div>
+
+                {/* Desktop Audit Table (md+) */}
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="audit-log-heading"
+                  className="table-wrapper hidden md:block"
+                >
+                  <table className="submission-table is-compact">
+                    <caption className="visually-hidden">
+                      Audit history of coordinator account management actions
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="w-32">
+                          Action
+                        </th>
+                        <th scope="col">Target Account</th>
+                        <th scope="col" className="w-28">
+                          Role
+                        </th>
+                        <th scope="col" className="w-40">
+                          Performed By
+                        </th>
+                        <th scope="col">Reason</th>
+                        <th scope="col" className="w-40">
+                          Date &amp; Time
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {derived.auditLogs.map((log) => {
+                        const badge =
+                          AUDIT_ACTION_META[log.action] ??
+                          AUDIT_ACTION_META.updated
+                        return (
+                          <tr key={log.id}>
+                            <td data-label="Action">
+                              <span
+                                className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${badge.text}`}
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className={`size-1.5 shrink-0 rounded-full ${badge.dot}`}
+                                />
+                                <span>{badge.label}</span>
+                              </span>
+                            </td>
+                            <th scope="row">
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-ink">
+                                  {log.target_name}
+                                </p>
+                                {log.target_email ? (
+                                  <p className="mt-0.5 text-xs font-normal text-ink-muted">
+                                    {log.target_email}
+                                  </p>
+                                ) : null}
+                              </div>
+                            </th>
+                            <td
+                              data-label="Role"
+                              className="whitespace-nowrap text-xs text-ink-muted"
+                            >
+                              {ROLE_LABELS[log.target_role] ?? log.target_role}
+                            </td>
+                            <td
+                              data-label="Performed By"
+                              className="text-xs text-ink-muted"
+                            >
+                              {log.performed_by_name}
+                            </td>
+                            <td
+                              data-label="Reason"
+                              className="text-xs text-ink-muted"
+                            >
+                              {log.reason || '—'}
+                            </td>
+                            <td
+                              data-label="Date & Time"
+                              className="whitespace-nowrap text-xs tabular-nums text-ink-muted"
+                            >
+                              {formatAuditTimestamp(log.created_at)}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
+          )}
         </>
       )}
 

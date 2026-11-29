@@ -5,8 +5,8 @@ export function ReturnedRemarks({ remarks, status = 'returned' }) {
       : 'Returned for revision.'
 
   return (
-    <div className="mt-2.5 rounded-e-[4px] border-s-2 border-error-border bg-error-tint px-3 py-2 text-xs leading-[1.5]">
-      <p className="font-semibold text-error">Reviewer remarks</p>
+    <div className="mt-2 rounded-lg border border-error-border bg-error-tint border-s-[3px] border-s-error px-3 py-2 text-xs leading-[1.5]">
+      <p className="font-semibold text-error">Supervisor note</p>
       <p className="mt-0.5 text-ink">
         {remarks?.trim() ? remarks : defaultMessage}
       </p>

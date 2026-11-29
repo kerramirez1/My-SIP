@@ -36,16 +36,16 @@ import {
 
 const PRIORITY_META = {
   high: {
-    label: 'High',
-    className: 'border-error-border/45 bg-error-tint text-error',
+    label: 'High priority',
+    className: 'text-error',
   },
   medium: {
     label: 'Medium',
-    className: 'border-accent/35 bg-accent-tint text-accent',
+    className: 'text-accent',
   },
   low: {
     label: 'Low',
-    className: 'border-rule bg-surface-subtle text-ink-muted',
+    className: 'text-ink-muted',
   },
 }
 
@@ -107,7 +107,7 @@ export function PriorityBadge({ priority }) {
   const meta = PRIORITY_META[priority] ?? PRIORITY_META.medium
   return (
     <span
-      className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${meta.className}`}
+      className={`inline-flex items-center text-xs font-medium whitespace-nowrap ${meta.className}`}
     >
       {meta.label}
     </span>
@@ -287,9 +287,7 @@ function buildSubmissionHistory(item) {
 function DrawerNarrativeField({ label, value, emptyText = 'None provided.' }) {
   return (
     <div className="space-y-1">
-      <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-        {label}
-      </h4>
+      <h4 className="text-xs font-semibold text-ink-muted">{label}</h4>
       {value ? (
         <p className="whitespace-pre-line text-sm leading-[1.6] text-ink break-words">
           {value}
@@ -419,8 +417,11 @@ function ReviewDialogBody({
       <header className="flex shrink-0 items-start justify-between gap-4 border-b border-rule bg-surface px-5 py-4 sm:px-6">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-[5px] border border-rule bg-surface-subtle px-2 py-0.5 text-xs font-medium text-ink-muted">
+            <span className="text-xs font-medium text-ink-muted">
               {item.typeLabel}
+            </span>
+            <span aria-hidden="true" className="text-xs text-ink-muted">
+              ·
             </span>
             <StatusBadge status={item.row.status} />
           </div>
@@ -443,7 +444,7 @@ function ReviewDialogBody({
           disabled={Boolean(submittingDecision)}
           onClick={onRequestClose}
           aria-label="Close review drawer"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-rule bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           <CloseIcon className="size-4" />
         </button>
@@ -455,13 +456,13 @@ function ReviewDialogBody({
       >
         <section
           aria-labelledby={`${headingId}-intern`}
-          className="rounded-[6px] border border-rule bg-surface-subtle/70 p-4"
+          className="rounded-[12px] border border-rule bg-surface-subtle/70 p-4"
         >
           <h3
             id={`${headingId}-intern`}
-            className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted"
+            className="text-xs font-semibold text-ink-muted"
           >
-            Intern Information
+            Intern information
           </h3>
           <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-2">
             <div>
@@ -510,7 +511,7 @@ function ReviewDialogBody({
             return (
               <section
                 aria-labelledby={`${headingId}-report`}
-                className="space-y-4 rounded-[6px] border border-rule bg-surface p-4 sm:p-5"
+                className="space-y-4 rounded-[12px] border border-rule bg-surface p-4 sm:p-5"
               >
                 <div className="border-b border-rule pb-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -525,7 +526,7 @@ function ReviewDialogBody({
                     <button
                       type="button"
                       onClick={onOpenDocument}
-                      className="inline-flex min-h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[5px] border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                      className="inline-flex min-h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] border border-input-border bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
                     >
                       View weekly document
                     </button>
@@ -575,8 +576,8 @@ function ReviewDialogBody({
                 </div>
 
                 <div className="border-t border-rule pt-3.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                    Uploaded Attachments
+                  <h4 className="text-xs font-semibold text-ink-muted">
+                    Uploaded attachments
                   </h4>
                   {item.row.attachment_url ? (
                     <AttachmentControl
@@ -595,13 +596,13 @@ function ReviewDialogBody({
         ) : item.type === 'attendance' ? (
           <section
             aria-labelledby={`${headingId}-attendance`}
-            className="rounded-[6px] border border-rule bg-surface p-4 sm:p-5 text-xs"
+            className="rounded-[12px] border border-rule bg-surface p-4 text-xs sm:p-5"
           >
             <h3
               id={`${headingId}-attendance`}
-              className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted"
+              className="text-xs font-semibold text-ink-muted"
             >
-              Attendance Log Details
+              Attendance log details
             </h3>
             <dl className="mt-3 space-y-2.5">
               <div className="flex flex-wrap justify-between gap-2">
@@ -648,7 +649,7 @@ function ReviewDialogBody({
         ) : (
           <section
             aria-labelledby={`${headingId}-task`}
-            className="space-y-4 rounded-[6px] border border-rule bg-surface p-4 sm:p-5"
+            className="space-y-4 rounded-[12px] border border-rule bg-surface p-4 sm:p-5"
           >
             <div className="border-b border-rule pb-3.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -713,8 +714,8 @@ function ReviewDialogBody({
             </div>
 
             <div className="border-t border-rule pt-3.5">
-              <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                Uploaded Attachments
+              <h4 className="text-xs font-semibold text-ink-muted">
+                Uploaded attachments
               </h4>
               {item.row.submission_attachment_url ? (
                 <AttachmentControl
@@ -732,13 +733,13 @@ function ReviewDialogBody({
 
         <section
           aria-labelledby={`${headingId}-history`}
-          className="rounded-[6px] border border-rule bg-surface p-4"
+          className="rounded-[12px] border border-rule bg-surface p-4"
         >
           <h3
             id={`${headingId}-history`}
-            className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted"
+            className="text-xs font-semibold text-ink-muted"
           >
-            Submission History
+            Submission history
           </h3>
           <ol className="mt-3 space-y-3 border-s border-rule ps-4">
             {historyEntries.map((entry) => (
@@ -804,39 +805,39 @@ function ReviewDialogBody({
             }}
           />
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+            <button
+              type="submit"
+              disabled={Boolean(submittingDecision)}
+              className="col-span-2 inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-60 sm:order-4 sm:min-h-9"
+            >
+              {submittingDecision === 'approved' ? 'Approving…' : 'Approve'}
+            </button>
             <button
               type="button"
               disabled={Boolean(submittingDecision)}
-              onClick={onRequestClose}
-              className="inline-flex min-h-9 items-center justify-center rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60 sm:text-sm"
+              onClick={() => void handleReviewDecision('returned')}
+              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-input-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-60 sm:order-3 sm:min-h-9 sm:text-sm"
             >
-              Cancel
+              {submittingDecision === 'returned'
+                ? 'Returning…'
+                : 'Return for revision'}
             </button>
             <button
               type="button"
               disabled={Boolean(submittingDecision)}
               onClick={() => void handleReviewDecision('rejected')}
-              className="inline-flex min-h-9 items-center justify-center rounded-[5px] border border-rejected-border bg-rejected-bg px-3 text-xs font-medium text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-error-border bg-error-tint px-3 text-xs font-medium text-error hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:order-2 sm:min-h-9 sm:text-sm"
             >
               {submittingDecision === 'rejected' ? 'Rejecting…' : 'Reject'}
             </button>
             <button
               type="button"
               disabled={Boolean(submittingDecision)}
-              onClick={() => void handleReviewDecision('returned')}
-              className="inline-flex min-h-9 items-center justify-center rounded-[5px] border border-error-border/60 bg-error-tint px-3 text-xs font-medium text-error hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              onClick={onRequestClose}
+              className="hidden min-h-9 items-center justify-center rounded-[10px] border border-rule bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60 sm:order-1 sm:inline-flex"
             >
-              {submittingDecision === 'returned'
-                ? 'Returning…'
-                : 'Return for Revision'}
-            </button>
-            <button
-              type="submit"
-              disabled={Boolean(submittingDecision)}
-              className="inline-flex min-h-9 items-center justify-center rounded-[5px] bg-accent-solid px-4 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
-            >
-              {submittingDecision === 'approved' ? 'Approving…' : 'Approve'}
+              Cancel
             </button>
           </div>
         </form>
@@ -1130,7 +1131,7 @@ function AssignTaskForm({
               setFieldInvalidFallback(assignInternRef.current, false)
               if (assignError) setAssignError('')
             }}
-            className="form-control min-h-11 w-full rounded-[5px] border border-input-border bg-surface px-3.5 py-2.5 text-[max(1rem,1em)] text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:bg-canvas disabled:opacity-70 sm:text-sm"
+            className="form-control min-h-11 w-full rounded-[10px] border border-input-border bg-surface px-3.5 py-2.5 text-[max(1rem,1em)] text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:bg-canvas disabled:opacity-70 sm:text-sm"
           >
             {interns.length === 0 ? (
               <option value="">No assigned interns available</option>
@@ -1206,7 +1207,7 @@ function AssignTaskForm({
               name="priority"
               value={assignPriority}
               onChange={(event) => setAssignPriority(event.target.value)}
-              className="form-control min-h-11 w-full rounded-[5px] border border-input-border bg-surface px-3.5 py-2.5 text-[max(1rem,1em)] text-ink transition-colors hover:border-ink sm:text-sm"
+              className="form-control min-h-11 w-full rounded-[10px] border border-input-border bg-surface px-3.5 py-2.5 text-[max(1rem,1em)] text-ink transition-colors hover:border-ink sm:text-sm"
             >
               <option value="low">Low</option>
               <option value="medium">Medium</option>
@@ -1219,14 +1220,14 @@ function AssignTaskForm({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={assignSaving || interns.length === 0}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
           >
             {assignSaving ? 'Assigning…' : 'Assign task'}
           </button>

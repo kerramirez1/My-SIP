@@ -91,10 +91,12 @@ const STATUS_META = {
 }
 
 export function StatusBadge({ status }) {
-  const meta = STATUS_META[status] ?? STATUS_META.pending
+  const resolvedStatus = STATUS_META[status] ? status : 'pending'
+  const meta = STATUS_META[resolvedStatus]
 
   return (
     <span
+      data-status={resolvedStatus}
       className={`status-badge inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-xs font-medium leading-snug whitespace-nowrap ${meta.className}`}
     >
       {meta.icon}

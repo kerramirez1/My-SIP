@@ -22,7 +22,7 @@ const PORTAL_ROLES = [
 
 export function AuthLayout() {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas lg:grid lg:grid-cols-[minmax(25rem,44%)_1fr]">
+    <div className="flex min-h-dvh flex-col bg-surface sm:bg-canvas lg:grid lg:grid-cols-[minmax(25rem,44%)_1fr]">
       <aside
         aria-label="About My SIP Portal"
         className="auth-brand-panel hidden lg:flex lg:flex-col lg:justify-between lg:px-10 lg:py-10 xl:px-14 xl:py-12"
@@ -60,7 +60,7 @@ export function AuthLayout() {
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 px-5 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-3 sm:px-8 lg:justify-end lg:py-6">
+        <header className="flex items-center justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top,0px))] pb-2 sm:px-8 sm:pb-3 lg:justify-end lg:py-6">
           <div className="min-w-0 lg:hidden">
             <BrandMark showSubtitle />
           </div>
@@ -69,8 +69,8 @@ export function AuthLayout() {
           </div>
         </header>
 
-        <main className="flex flex-1 items-start justify-center px-5 pt-4 pb-10 sm:px-8 lg:items-center lg:px-14 lg:pb-16">
-          <div className="auth-card w-full max-w-[26.5rem] rounded-[12px] border border-rule bg-surface p-6 sm:p-8 lg:p-9">
+        <main className="flex flex-1 items-start justify-center px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom,0px))] sm:items-center sm:px-8 sm:pt-4 sm:pb-12 lg:px-14 lg:pb-16">
+          <div className="w-full max-w-[26.5rem] sm:rounded-[12px] sm:border sm:border-rule sm:bg-surface sm:p-8 sm:shadow-[0_14px_36px_-18px_rgb(15_23_42/0.14),0_1px_3px_rgb(15_23_42/0.05)] lg:p-9">
             <Outlet />
           </div>
         </main>

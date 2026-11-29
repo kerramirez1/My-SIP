@@ -97,6 +97,22 @@ function parseBreakMinutesInput(rawValue) {
   return { valid: true, value: parsed }
 }
 
+function LockIcon({ className = 'size-3.5 shrink-0' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+    >
+      <rect x="4.5" y="9" width="11" height="7.5" />
+      <path d="M7 9V6.75a3 3 0 0 1 6 0V9" strokeLinecap="square" />
+    </svg>
+  )
+}
+
 function formatBreakLabel(breakMinutes) {
   const safeBreak = breakMinutes ?? DEFAULT_BREAK_MINUTES
   return safeBreak === 0 ? 'No break' : `Break: ${safeBreak} min`
@@ -382,29 +398,28 @@ export function WeeklyAttendancePage() {
   const weekSpanLabel = formatWeekRange(selectedWeekOf, 5)
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+    <div className="max-w-5xl space-y-5">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1
             id="main-content"
             tabIndex={-1}
-            className="ledger-title text-[clamp(1.5rem,1.25rem+0.75vw,1.875rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+            className="ledger-title text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
           >
-            Weekly Attendance
+            Attendance
           </h1>
-          <p className="mt-1.5 max-w-[60ch] text-sm leading-[1.55] text-ink-muted">
-            Log daily time in and time out for the Monday–Saturday work week and
-            track rendered internship hours.
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Monday–Saturday daily time log
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreateDialog}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-accent-solid px-3.5 py-2 text-xs font-medium text-on-accent hover:bg-accent-solid-hover sm:px-4 sm:text-sm"
         >
           <PlusIcon className="size-4" />
-          <span>Add entry</span>
+          <span>Log time</span>
         </button>
       </header>
 
@@ -413,60 +428,50 @@ export function WeeklyAttendancePage() {
         <AlertMessage message={listError} variant="error" />
       </div>
 
-      <section
-        aria-labelledby="attendance-list-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
-      >
-        <div className="flex flex-col gap-4 border-b border-rule bg-surface-subtle px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <section aria-labelledby="attendance-list-heading" className="space-y-4">
+        {/* Minimal Week Switcher */}
+        <div className="flex flex-col gap-2.5 rounded-[12px] border border-rule bg-surface-subtle p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <div className="flex items-center justify-between gap-2 sm:justify-start">
+            <button
+              type="button"
+              onClick={() => handleWeekShift(-7)}
+              aria-label="Previous week"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-ink hover:bg-surface"
+            >
+              <ChevronLeftIcon className="size-4" />
+            </button>
+            <div className="min-w-0 text-center sm:text-start">
               <h2
                 id="attendance-list-heading"
-                className="text-base font-semibold tabular-nums text-ink"
+                className="text-sm font-semibold tabular-nums text-ink"
               >
                 {weekSpanLabel}
               </h2>
-              <span className="text-xs tabular-nums text-ink-muted">
-                Monday–Saturday (week of {selectedWeekOf})
-              </span>
+              <p className="text-xs tabular-nums text-ink-muted">
+                Week of {selectedWeekOf}
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => handleWeekShift(7)}
+              aria-label="Next week"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-ink hover:bg-surface"
+            >
+              <ChevronRightIcon className="size-4" />
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Week navigation"
-              className="inline-flex overflow-hidden rounded-[5px] border border-rule bg-surface"
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2.5 sm:border-t-0 sm:pt-0">
+            <button
+              type="button"
+              onClick={() => {
+                setPageSuccess('')
+                setFilterDate(getTodayIsoDate())
+              }}
+              className="inline-flex min-h-9 items-center rounded-lg border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
             >
-              <button
-                type="button"
-                onClick={() => handleWeekShift(-7)}
-                aria-label="Previous week"
-                className="inline-flex min-h-9 items-center gap-1 border-e border-rule px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
-              >
-                <ChevronLeftIcon className="size-3.5" />
-                <span className="hidden sm:inline">Previous</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPageSuccess('')
-                  setFilterDate(getTodayIsoDate())
-                }}
-                className="inline-flex min-h-9 items-center border-e border-rule px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-              >
-                This week
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWeekShift(7)}
-                aria-label="Next week"
-                className="inline-flex min-h-9 items-center gap-1 px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
-              >
-                <span className="hidden sm:inline">Next</span>
-                <ChevronRightIcon className="size-3.5" />
-              </button>
-            </div>
+              This week
+            </button>
 
             <label
               htmlFor="attendance-week-selector"
@@ -484,54 +489,38 @@ export function WeeklyAttendancePage() {
                   setFilterDate(event.target.value)
                 }
               }}
-              className="form-control min-h-9 rounded-[5px] border border-input-border bg-surface px-2.5 py-1.5 text-xs tabular-nums text-ink"
+              className="form-control min-h-9 min-w-0 flex-1 rounded-lg border border-input-border bg-surface px-2.5 py-1 text-xs tabular-nums text-ink sm:flex-initial"
             />
           </div>
         </div>
 
+        {/* Quiet Cobalt-Tinted Summary Strip */}
         <dl
           aria-label="Weekly summary"
-          className="grid grid-cols-1 divide-y divide-rule border-b border-rule bg-surface sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/25 bg-accent-tint px-4 py-3"
         >
-          <div className="px-5 py-3.5">
-            <dt className="text-xs font-medium text-ink-muted">
-              Total entries
-            </dt>
-            <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-base font-semibold tabular-nums text-ink">
-                {loadingList
-                  ? '—'
-                  : `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`}
-              </span>
-              {!loadingList && items.length > 0 ? (
-                <span className="text-xs tabular-nums text-ink-muted">
-                  {summary.pending} pending, {summary.returned} returned
-                  {summary.rejected > 0 ? `, ${summary.rejected} rejected` : ''}
-                  , {summary.approved} approved
-                </span>
-              ) : null}
+          <div className="min-w-0">
+            <dt className="text-xs font-medium text-ink">Rendered this week</dt>
+            <dd className="mt-0.5 text-xs tabular-nums text-ink-muted">
+              {loadingList
+                ? 'Loading…'
+                : items.length === 0
+                  ? 'No entries logged'
+                  : `${items.length} ${items.length === 1 ? 'entry' : 'entries'} · ${summary.approved} approved · ${summary.pending} pending${
+                      summary.returned + summary.rejected > 0
+                        ? ` · ${summary.returned + summary.rejected} returned`
+                        : ''
+                    }`}
             </dd>
           </div>
 
-          <div className="px-5 py-3.5">
-            <dt className="text-xs font-medium text-ink-muted">
-              Total hours rendered
-            </dt>
-            <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-              <span className="text-base font-semibold tabular-nums text-ink">
-                {loadingList ? '—' : formatDurationMinutes(summary.totalMinutes)}
-              </span>
-              {!loadingList ? (
-                <span className="text-xs tabular-nums text-ink-muted">
-                  ({formatDecimalHours(summary.totalMinutes)})
-                </span>
-              ) : null}
-            </dd>
-          </div>
+          <dd className="text-xl font-semibold tabular-nums text-accent sm:text-2xl">
+            {loadingList ? '—' : formatDurationMinutes(summary.totalMinutes)}
+          </dd>
         </dl>
 
         {loadingList ? (
-          <div className="flex items-center gap-3 px-5 py-12 text-sm text-ink-muted">
+          <div className="flex items-center gap-3 rounded-2xl border border-rule bg-surface-subtle px-5 py-10 text-sm text-ink-muted">
             <progress
               aria-label="Loading weekly attendance"
               className="loading-spinner"
@@ -539,17 +528,17 @@ export function WeeklyAttendancePage() {
             <span>Loading attendance entries…</span>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 px-5 py-12 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface-subtle text-ink-muted">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-rule bg-surface-subtle px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-rule bg-surface text-ink-muted">
                 <NavIcon name="attendance" className="size-4" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-ink">
                   No attendance logged for this week
                 </p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Add your daily time in and time out for {weekSpanLabel}.
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  Record your daily time in and time out for {weekSpanLabel}.
                 </p>
               </div>
             </div>
@@ -557,141 +546,223 @@ export function WeeklyAttendancePage() {
             <button
               type="button"
               onClick={openCreateDialog}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[5px] border border-rule bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-accent-solid px-4 text-xs font-medium text-on-accent hover:bg-accent-solid-hover"
             >
               <PlusIcon className="size-4" />
-              <span>Add entry</span>
+              <span>Log time</span>
             </button>
           </div>
         ) : (
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby="attendance-list-heading"
-            className="table-wrapper"
-          >
-            <table className="submission-table">
-              <caption className="visually-hidden">
-                Weekly attendance entries for {weekSpanLabel}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="w-44">
-                    Date
-                  </th>
-                  <th scope="col" className="w-32">
-                    Time In
-                  </th>
-                  <th scope="col" className="w-32">
-                    Time Out
-                  </th>
-                  <th scope="col" className="w-36">
-                    Hours
-                  </th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="col-action w-28">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((row) => {
-                  const editable = isEditableSubmissionStatus(row.status)
-                  const elapsed = computeElapsedMinutes(
-                    row.time_in,
-                    row.time_out,
-                    row.break_minutes ?? DEFAULT_BREAK_MINUTES,
-                  )
-                  const weekday = getWeekdayLabel(row.attendance_date)
+          <>
+            {/* Minimal Hairline-Divided Mobile DTR List (< md) */}
+            <div className="divide-y divide-rule border-t border-rule md:hidden">
+              {items.map((row) => {
+                const editable = isEditableSubmissionStatus(row.status)
+                const elapsed = computeElapsedMinutes(
+                  row.time_in,
+                  row.time_out,
+                  row.break_minutes ?? DEFAULT_BREAK_MINUTES,
+                )
+                const weekday = getWeekdayLabel(row.attendance_date)
+                const needsRevision = hasReviewerFeedbackStatus(row.status)
 
-                  return (
-                    <tr key={row.id}>
-                      <td data-label="Date" className="whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <time
-                            dateTime={row.attendance_date}
-                            className="text-sm font-medium tabular-nums text-ink"
-                          >
+                return (
+                  <article key={row.id} className="space-y-2 py-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold tabular-nums text-ink">
+                          {weekday ? `${weekday.slice(0, 3)}, ` : ''}
+                          <time dateTime={row.attendance_date}>
                             {formatCalendarDate(row.attendance_date)}
                           </time>
-                          {weekday ? (
-                            <span className="mt-0.5 text-xs text-ink-muted">
-                              {weekday}
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
+                        </h3>
+                        <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
+                          {formatWallClockTime(row.time_in)} –{' '}
+                          {formatWallClockTime(row.time_out)} ·{' '}
+                          {formatBreakLabel(row.break_minutes)}
+                        </p>
+                      </div>
 
-                      <td
-                        data-label="Time In"
-                        className="whitespace-nowrap text-sm tabular-nums text-ink"
-                      >
-                        {formatWallClockTime(row.time_in)}
-                      </td>
-
-                      <td data-label="Time Out" className="whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <span className="text-sm tabular-nums text-ink">
-                            {formatWallClockTime(row.time_out)}
-                          </span>
-                          <span className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                            {formatBreakLabel(row.break_minutes)}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td data-label="Hours" className="whitespace-nowrap">
-                        {elapsed !== null && elapsed >= 0 ? (
-                          <div className="flex flex-col">
-                            <span className="text-sm font-medium tabular-nums text-ink">
-                              {formatDurationMinutes(elapsed)}
-                            </span>
-                            <span className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                              {formatDecimalHours(elapsed)}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-sm text-ink-muted">—</span>
-                        )}
-                      </td>
-
-                      <td data-label="Status">
-                        <div className="min-w-0">
+                      <div className="shrink-0 text-end">
+                        <p className="text-sm font-semibold tabular-nums text-ink">
+                          {elapsed !== null && elapsed >= 0
+                            ? formatDurationMinutes(elapsed)
+                            : '—'}
+                        </p>
+                        <div className="mt-0.5 flex justify-end">
                           <StatusBadge status={row.status} />
-                          {hasReviewerFeedbackStatus(row.status) ? (
-                            <ReturnedRemarks
-                              remarks={row.reviewer_remarks}
-                              status={row.status}
-                            />
-                          ) : null}
                         </div>
-                      </td>
+                      </div>
+                    </div>
 
-                      <td data-label="Action" className="col-action">
-                        {editable ? (
+                    {needsRevision ? (
+                      <ReturnedRemarks
+                        remarks={row.reviewer_remarks}
+                        status={row.status}
+                      />
+                    ) : null}
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
+                      {editable ? (
+                        <>
+                          <span className="text-ink-muted">
+                            {needsRevision
+                              ? 'Revision needed'
+                              : 'Awaiting review'}
+                          </span>
                           <button
                             type="button"
                             onClick={() => openEditDialog(row)}
-                            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
+                            className="inline-flex min-h-9 items-center gap-1 font-semibold text-accent hover:text-accent-hover"
                           >
                             <EditIcon className="size-3.5" />
-                            <span>Edit</span>
-                            <span className="visually-hidden">
-                              {' '}
-                              attendance for{' '}
-                              {formatCalendarDate(row.attendance_date)}
+                            <span>
+                              {needsRevision ? 'Edit and resubmit' : 'Edit'}
                             </span>
                           </button>
-                        ) : (
-                          <span className="text-xs text-ink-muted">Locked</span>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                          <LockIcon className="size-3.5" />
+                          <span>Locked after approval</span>
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            {/* Desktop Attendance Table (>= md) */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="attendance-list-heading"
+              className="intern-card table-wrapper hidden overflow-hidden md:block"
+            >
+              <table className="submission-table">
+                <caption className="visually-hidden">
+                  Weekly attendance entries for {weekSpanLabel}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="w-44">
+                      Date
+                    </th>
+                    <th scope="col" className="w-32">
+                      Time In
+                    </th>
+                    <th scope="col" className="w-32">
+                      Time Out
+                    </th>
+                    <th scope="col" className="w-36">
+                      Hours
+                    </th>
+                    <th scope="col">Status</th>
+                    <th scope="col" className="col-action w-28">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((row) => {
+                    const editable = isEditableSubmissionStatus(row.status)
+                    const elapsed = computeElapsedMinutes(
+                      row.time_in,
+                      row.time_out,
+                      row.break_minutes ?? DEFAULT_BREAK_MINUTES,
+                    )
+                    const weekday = getWeekdayLabel(row.attendance_date)
+
+                    return (
+                      <tr key={row.id}>
+                        <td data-label="Date" className="whitespace-nowrap">
+                          <div className="flex flex-col">
+                            <time
+                              dateTime={row.attendance_date}
+                              className="text-sm font-medium tabular-nums text-ink"
+                            >
+                              {formatCalendarDate(row.attendance_date)}
+                            </time>
+                            {weekday ? (
+                              <span className="mt-0.5 text-xs text-ink-muted">
+                                {weekday}
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
+
+                        <td
+                          data-label="Time In"
+                          className="whitespace-nowrap text-sm tabular-nums text-ink"
+                        >
+                          {formatWallClockTime(row.time_in)}
+                        </td>
+
+                        <td data-label="Time Out" className="whitespace-nowrap">
+                          <div className="flex flex-col">
+                            <span className="text-sm tabular-nums text-ink">
+                              {formatWallClockTime(row.time_out)}
+                            </span>
+                            <span className="mt-0.5 text-xs tabular-nums text-ink-muted">
+                              {formatBreakLabel(row.break_minutes)}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td data-label="Hours" className="whitespace-nowrap">
+                          {elapsed !== null && elapsed >= 0 ? (
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium tabular-nums text-ink">
+                                {formatDurationMinutes(elapsed)}
+                              </span>
+                              <span className="mt-0.5 text-xs tabular-nums text-ink-muted">
+                                {formatDecimalHours(elapsed)}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-sm text-ink-muted">—</span>
+                          )}
+                        </td>
+
+                        <td data-label="Status">
+                          <div className="min-w-0">
+                            <StatusBadge status={row.status} />
+                            {hasReviewerFeedbackStatus(row.status) ? (
+                              <ReturnedRemarks
+                                remarks={row.reviewer_remarks}
+                                status={row.status}
+                              />
+                            ) : null}
+                          </div>
+                        </td>
+
+                        <td data-label="Action" className="col-action">
+                          {editable ? (
+                            <button
+                              type="button"
+                              onClick={() => openEditDialog(row)}
+                              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
+                            >
+                              <EditIcon className="size-3.5" />
+                              <span>Edit</span>
+                              <span className="visually-hidden">
+                                {' '}
+                                attendance for{' '}
+                                {formatCalendarDate(row.attendance_date)}
+                              </span>
+                            </button>
+                          ) : (
+                            <span className="text-xs text-ink-muted">Locked</span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

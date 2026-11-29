@@ -68,7 +68,7 @@ function PriorityBadge({ priority }) {
   const meta = PRIORITY_META[priority] ?? PRIORITY_META.medium
   return (
     <span
-      className={`inline-flex items-center rounded-[5px] border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${meta.className}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${meta.className}`}
     >
       {meta.label}
     </span>
@@ -403,18 +403,19 @@ export function TasksPage() {
   }
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-5xl space-y-5">
       <header>
         <h1
           id="main-content"
           tabIndex={-1}
-          className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+          className="ledger-title text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
         >
-          Assigned Tasks
+          Tasks
         </h1>
-        <p className="mt-1.5 max-w-[64ch] text-sm leading-[1.55] text-ink-muted">
-          Review tasks assigned by your supervisor and submit your completion
-          notes and supporting files.
+        <p className="mt-1 text-xs leading-relaxed tabular-nums text-ink-muted sm:text-sm">
+          {!loadingList && sortedItems.length > 0
+            ? `${actionCounts.toSubmit} to submit · ${actionCounts.awaitingReview} awaiting review · ${statusCounts.approved} approved`
+            : 'Review tasks assigned by your supervisor and submit your completion work.'}
         </p>
       </header>
 
@@ -423,354 +424,445 @@ export function TasksPage() {
         <AlertMessage message={listError} variant="error" />
       </div>
 
-      {!loadingList && sortedItems.length > 0 ? (
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <dl className="grid grid-cols-2 divide-y divide-rule lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            <div className="px-5 py-4 max-lg:border-e max-lg:border-rule">
-              <dt className="text-xs font-medium text-ink-muted">
-                Total tasks
-              </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
-                {sortedItems.length}
-              </dd>
-              <dd className="mt-0.5 text-xs text-ink-muted">
-                Assigned by supervisor
-              </dd>
-            </div>
-            <div className="px-5 py-4">
-              <dt className="text-xs font-medium text-ink-muted">To submit</dt>
-              <dd
-                className={`mt-1 text-xl font-semibold tabular-nums ${
-                  actionCounts.toSubmit > 0 ? 'text-accent' : 'text-ink'
-                }`}
-              >
-                {actionCounts.toSubmit}
-              </dd>
-              <dd className="mt-0.5 text-xs text-ink-muted">
-                {statusCounts.returned + statusCounts.rejected > 0
-                  ? `${statusCounts.returned + statusCounts.rejected} returned for revision`
-                  : 'Action needed from you'}
-              </dd>
-            </div>
-            <div className="px-5 py-4 max-lg:border-e max-lg:border-rule">
-              <dt className="text-xs font-medium text-ink-muted">
-                Awaiting review
-              </dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
-                {actionCounts.awaitingReview}
-              </dd>
-              <dd className="mt-0.5 text-xs text-ink-muted">
-                Submitted to supervisor
-              </dd>
-            </div>
-            <div className="px-5 py-4">
-              <dt className="text-xs font-medium text-ink-muted">Approved</dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
-                {statusCounts.approved}
-              </dd>
-              <dd className="mt-0.5 text-xs text-ink-muted">
-                Completed and locked
-              </dd>
-            </div>
-          </dl>
-        </section>
-      ) : null}
+      <section aria-labelledby="tasks-list-heading" className="space-y-4">
+        <h2 id="tasks-list-heading" className="visually-hidden">
+          Tasks assigned to you
+        </h2>
 
-      <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-        <div className="flex flex-col gap-3 border-b border-rule bg-surface-subtle px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2
-              id="tasks-list-heading"
-              className="text-sm font-semibold text-ink"
-            >
-              Tasks assigned to you
-            </h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Actionable tasks first by nearest deadline, followed by completed
-              tasks.
-            </p>
-          </div>
-
-          {!loadingList && sortedItems.length > 0 ? (
-            <search
-              aria-label="Filter assigned tasks by status"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {filterButtons.map((btn) => {
-                const active = statusFilter === btn.key
-                return (
-                  <button
-                    key={btn.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStatusFilter(btn.key)}
-                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-[5px] border px-3 text-xs font-medium transition-colors ${
-                      active
-                        ? 'border-accent/45 bg-accent-tint text-accent'
-                        : 'border-rule bg-surface text-ink-muted hover:bg-surface-subtle hover:text-ink'
-                    }`}
-                  >
-                    <span>{btn.label}</span>
-                    <span className="tabular-nums opacity-75">
-                      ({btn.count})
-                    </span>
-                  </button>
-                )
-              })}
-            </search>
-          ) : null}
-        </div>
+        {!loadingList && sortedItems.length > 0 ? (
+          <search
+            aria-label="Filter assigned tasks by status"
+            className="flex items-center gap-4 overflow-x-auto border-b border-rule"
+          >
+            {filterButtons.map((btn) => {
+              const active = statusFilter === btn.key
+              return (
+                <button
+                  key={btn.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(btn.key)}
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-1 border-b-2 pb-2 text-xs whitespace-nowrap transition-colors ${
+                    active
+                      ? 'border-accent font-semibold text-accent'
+                      : 'border-transparent font-medium text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <span>{btn.label}</span>
+                  <span className="tabular-nums opacity-80">({btn.count})</span>
+                </button>
+              )
+            })}
+          </search>
+        ) : null}
 
         {loadingList ? (
-          <div className="flex items-center gap-3 px-5 py-12 text-sm text-ink-muted">
+          <div className="flex items-center gap-3 rounded-2xl border border-rule bg-surface-subtle px-5 py-12 text-sm text-ink-muted">
             <progress aria-label="Loading tasks" className="loading-spinner" />
             <span>Loading assigned tasks…</span>
           </div>
         ) : sortedItems.length === 0 ? (
-          <div className="flex items-start gap-3.5 px-5 py-12">
-            <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface-subtle text-ink-muted">
+          <div className="flex items-start gap-3 rounded-2xl border border-rule bg-surface-subtle px-5 py-10">
+            <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-rule bg-surface text-ink-muted">
               <NavIcon name="tasks" className="size-4" />
             </span>
             <div>
               <p className="text-sm font-semibold text-ink">
                 No tasks assigned yet
               </p>
-              <p className="mt-1 text-sm text-ink-muted">
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                 Tasks assigned by your supervisor will appear here once posted.
               </p>
             </div>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="px-5 py-10 text-sm text-ink-muted">
+          <div className="py-8 text-sm text-ink-muted">
             No {statusFilter} tasks found.
           </div>
         ) : (
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby="tasks-list-heading"
-            className="table-wrapper"
-          >
-            <table className="submission-table is-compact intern-tasks-table">
-              <caption className="visually-hidden">
-                Supervisor-assigned tasks and completion submission status
-              </caption>
-              <colgroup>
-                <col className="intern-tasks-col-main" />
-                <col className="intern-tasks-col-deadline" />
-                <col className="intern-tasks-col-priority" />
-                <col className="intern-tasks-col-status" />
-                <col className="intern-tasks-col-action" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">Task & instructions</th>
-                  <th scope="col" className="whitespace-nowrap">
-                    Deadline
-                  </th>
-                  <th scope="col" className="whitespace-nowrap">
-                    Priority
-                  </th>
-                  <th scope="col" className="whitespace-nowrap">
-                    Status
-                  </th>
-                  <th scope="col" className="col-action whitespace-nowrap">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredItems.map((row) => {
-                  const editable = isEditableSubmissionStatus(row.status)
-                  const effectiveDeadline = row.deadline || row.task_date
-                  const assignerName = getAssignerName(
-                    row.assigned_by,
-                    assignerNames,
-                  )
-                  const showDeadlineUrgency =
-                    !row.submitted_at &&
-                    row.status !== 'approved' &&
-                    Boolean(effectiveDeadline)
-                  const deadlineBadge = showDeadlineUrgency
-                    ? getDeadlineBadge(effectiveDeadline, todayIso)
-                    : null
-                  const submittedDateIso = extractIsoDatePart(row.submitted_at)
-                  const signedUrl = signedUrlsById[row.id]
-                  const needsAction =
-                    editable &&
-                    (!row.submitted_at || hasReviewerFeedbackStatus(row.status))
-                  const actionLabel = hasReviewerFeedbackStatus(row.status)
-                    ? 'Resubmit'
-                    : row.submitted_at
-                      ? 'Edit submission'
-                      : 'Submit work'
-                  const attachmentName = getAttachmentDisplayName(
-                    row.submission_attachment_url,
-                  )
+          <>
+            {/* Minimal Hairline-Divided Mobile Task List (< md) */}
+            <div className="divide-y divide-rule md:hidden">
+              {filteredItems.map((row) => {
+                const editable = isEditableSubmissionStatus(row.status)
+                const effectiveDeadline = row.deadline || row.task_date
+                const assignerName = getAssignerName(
+                  row.assigned_by,
+                  assignerNames,
+                )
+                const showDeadlineUrgency =
+                  !row.submitted_at &&
+                  row.status !== 'approved' &&
+                  Boolean(effectiveDeadline)
+                const deadlineBadge = showDeadlineUrgency
+                  ? getDeadlineBadge(effectiveDeadline, todayIso)
+                  : null
+                const submittedDateIso = extractIsoDatePart(row.submitted_at)
+                const signedUrl = signedUrlsById[row.id]
+                const needsRevision = hasReviewerFeedbackStatus(row.status)
+                const needsAction =
+                  editable && (!row.submitted_at || needsRevision)
+                const actionLabel = needsRevision
+                  ? 'Resubmit work'
+                  : row.submitted_at
+                    ? 'Edit submission'
+                    : 'Submit work'
+                const attachmentName = getAttachmentDisplayName(
+                  row.submission_attachment_url,
+                )
+                const priorityLabel =
+                  PRIORITY_META[row.priority]?.label ?? PRIORITY_META.medium.label
 
-                  return (
-                    <tr key={row.id}>
-                      <th
-                        scope="row"
-                        className="intern-task-primary-cell font-normal"
+                return (
+                  <article key={row.id} className="space-y-2 py-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span
+                        className={`tabular-nums ${
+                          deadlineBadge
+                            ? DEADLINE_TONE_CLASSES[deadlineBadge.tone]
+                            : 'text-ink-muted'
+                        }`}
                       >
-                        <div className="min-w-0 w-full">
-                          <p className="text-sm font-semibold leading-snug text-ink break-words">
-                            {row.title}
-                          </p>
-                          <p className="mt-0.5 text-xs font-normal text-ink-muted">
-                            Assigned by {assignerName}
-                          </p>
+                        {deadlineBadge
+                          ? deadlineBadge.label
+                          : effectiveDeadline
+                            ? formatCalendarDate(effectiveDeadline)
+                            : 'No deadline'}{' '}
+                        · {priorityLabel}
+                      </span>
+                      <StatusBadge status={row.status} />
+                    </div>
 
-                          {row.description ? (
-                            <p className="mt-2 whitespace-pre-line text-sm font-normal leading-[1.55] text-ink-muted text-pretty break-words">
-                              {row.description}
-                            </p>
-                          ) : null}
+                    <div>
+                      <h3 className="text-sm font-semibold leading-snug text-ink break-words">
+                        {row.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        Assigned by {assignerName}
+                      </p>
+                    </div>
 
-                          {row.completion_description ||
-                          row.submission_attachment_url ||
-                          row.submitted_at ? (
-                            <div className="mt-3 w-full rounded-[5px] border border-rule/80 border-s-2 border-s-accent/55 bg-surface-subtle/80 px-3.5 py-2.5 text-xs font-normal">
-                              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                                <p className="font-semibold text-ink">
-                                  Your submission
-                                </p>
-                                {submittedDateIso ? (
-                                  <p className="tabular-nums text-ink-muted">
-                                    Submitted on{' '}
-                                    <time dateTime={submittedDateIso}>
-                                      {formatCalendarDate(submittedDateIso)}
-                                    </time>
-                                  </p>
-                                ) : null}
-                              </div>
-                              {row.completion_description ? (
-                                <p className="mt-1 whitespace-pre-line leading-[1.5] text-ink-muted text-pretty break-words">
-                                  {row.completion_description}
-                                </p>
-                              ) : null}
-                              {row.submission_attachment_url ? (
-                                <div className="mt-2 flex flex-wrap items-center gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={openingId === row.id}
-                                    onClick={() => handleOpenAttachment(row)}
-                                    className="inline-flex min-h-7 items-center gap-1 font-medium text-accent underline underline-offset-4 hover:text-accent-hover disabled:opacity-60"
-                                  >
-                                    <PaperclipIcon className="size-3.5" />
-                                    <span>
-                                      {openingId === row.id
-                                        ? 'Generating link…'
-                                        : 'View attachment'}
-                                      <span className="visually-hidden">
-                                        {' '}
-                                        {attachmentName} for {row.title}
-                                      </span>
-                                    </span>
-                                  </button>
-                                  <FileNameLabel
-                                    objectPath={row.submission_attachment_url}
-                                  />
-                                  {signedUrl ? (
-                                    <a
-                                      href={signedUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="font-medium text-ink underline underline-offset-2 hover:text-accent"
-                                    >
-                                      Open signed link
-                                      <span className="visually-hidden">
-                                        {' '}
-                                        for {row.title}
-                                      </span>
-                                    </a>
-                                  ) : null}
-                                </div>
-                              ) : null}
-                            </div>
-                          ) : null}
+                    {row.description ? (
+                      <p className="whitespace-pre-line text-xs leading-relaxed text-ink-muted break-words">
+                        {row.description}
+                      </p>
+                    ) : null}
 
-                          {hasReviewerFeedbackStatus(row.status) ? (
-                            <ReturnedRemarks
-                              remarks={row.reviewer_remarks}
-                              status={row.status}
-                            />
-                          ) : null}
-                        </div>
-                      </th>
-
-                      <td data-label="Deadline" className="whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <time
-                            dateTime={effectiveDeadline}
-                            className="text-sm font-medium tabular-nums text-ink"
-                          >
-                            {formatCalendarDate(effectiveDeadline)}
-                          </time>
-                          {deadlineBadge ? (
-                            <span
-                              className={`mt-0.5 text-xs tabular-nums ${DEADLINE_TONE_CLASSES[deadlineBadge.tone]}`}
+                    {row.completion_description ||
+                    row.submission_attachment_url ||
+                    row.submitted_at ? (
+                      <div className="space-y-1 rounded-lg border border-rule bg-surface-subtle px-3 py-2 text-xs">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium text-ink">
+                            Your submission
+                          </span>
+                          {submittedDateIso ? (
+                            <time
+                              dateTime={submittedDateIso}
+                              className="tabular-nums text-ink-muted"
                             >
-                              {deadlineBadge.label}
-                            </span>
+                              {formatCalendarDate(submittedDateIso)}
+                            </time>
                           ) : null}
                         </div>
-                      </td>
-
-                      <td data-label="Priority" className="whitespace-nowrap">
-                        <PriorityBadge priority={row.priority} />
-                      </td>
-
-                      <td data-label="Status" className="whitespace-nowrap">
-                        <div className="flex flex-col items-start gap-1">
-                          <StatusBadge status={row.status} />
-                          {row.status === 'pending' ? (
-                            <span className="text-xs text-ink-muted">
-                              {row.submitted_at
-                                ? 'Awaiting review'
-                                : 'Not submitted'}
-                            </span>
-                          ) : null}
-                        </div>
-                      </td>
-
-                      <td
-                        data-label="Action"
-                        className="col-action whitespace-nowrap"
-                      >
-                        <div className="intern-task-action-wrap">
-                          {editable ? (
+                        {row.completion_description ? (
+                          <p className="whitespace-pre-line leading-relaxed text-ink-muted break-words">
+                            {row.completion_description}
+                          </p>
+                        ) : null}
+                        {row.submission_attachment_url ? (
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
                             <button
                               type="button"
-                              onClick={() => openSubmissionDialog(row)}
-                              className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-[5px] px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                                needsAction
-                                  ? 'bg-accent-solid text-on-accent hover:bg-accent-solid-hover'
-                                  : 'border border-rule bg-surface text-ink hover:bg-surface-subtle'
-                              }`}
+                              disabled={openingId === row.id}
+                              onClick={() => handleOpenAttachment(row)}
+                              className="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:underline hover:underline-offset-4 disabled:opacity-60"
                             >
-                              <EditIcon className="size-3.5" />
-                              <span>{actionLabel}</span>
-                              <span className="visually-hidden">
-                                {' '}
-                                for {row.title}
+                              <PaperclipIcon className="size-3.5" />
+                              <span>
+                                {openingId === row.id
+                                  ? 'Generating link…'
+                                  : attachmentName || 'View attachment'}
                               </span>
                             </button>
-                          ) : (
-                            <span className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-ink-muted">
-                              <LockIcon className="size-3.5" />
-                              <span>Locked</span>
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+                            {signedUrl ? (
+                              <a
+                                href={signedUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-ink underline underline-offset-2 hover:text-accent"
+                              >
+                                Direct link
+                              </a>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {needsRevision ? (
+                      <ReturnedRemarks
+                        remarks={row.reviewer_remarks}
+                        status={row.status}
+                      />
+                    ) : null}
+
+                    <div className="pt-1">
+                      {editable ? (
+                        <button
+                          type="button"
+                          onClick={() => openSubmissionDialog(row)}
+                          className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] px-4 text-xs font-medium ${
+                            needsRevision
+                              ? 'w-full bg-accent-solid text-on-accent hover:bg-accent-solid-hover'
+                              : needsAction
+                                ? 'bg-accent-solid text-on-accent hover:bg-accent-solid-hover'
+                                : 'border border-input-border bg-surface text-ink hover:bg-surface-subtle'
+                          }`}
+                        >
+                          <EditIcon className="size-3.5" />
+                          <span>{actionLabel}</span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                          <LockIcon className="size-3.5" />
+                          <span>Locked after approval</span>
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            {/* Desktop Assigned Tasks Table (>= md) */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="tasks-list-heading"
+              className="intern-card table-wrapper hidden overflow-hidden md:block"
+            >
+              <table className="submission-table is-compact intern-tasks-table">
+                <caption className="visually-hidden">
+                  Supervisor-assigned tasks and completion submission status
+                </caption>
+                <colgroup>
+                  <col className="intern-tasks-col-main" />
+                  <col className="intern-tasks-col-deadline" />
+                  <col className="intern-tasks-col-priority" />
+                  <col className="intern-tasks-col-status" />
+                  <col className="intern-tasks-col-action" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Task & instructions</th>
+                    <th scope="col" className="whitespace-nowrap">
+                      Deadline
+                    </th>
+                    <th scope="col" className="whitespace-nowrap">
+                      Priority
+                    </th>
+                    <th scope="col" className="whitespace-nowrap">
+                      Status
+                    </th>
+                    <th scope="col" className="col-action whitespace-nowrap">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredItems.map((row) => {
+                    const editable = isEditableSubmissionStatus(row.status)
+                    const effectiveDeadline = row.deadline || row.task_date
+                    const assignerName = getAssignerName(
+                      row.assigned_by,
+                      assignerNames,
+                    )
+                    const showDeadlineUrgency =
+                      !row.submitted_at &&
+                      row.status !== 'approved' &&
+                      Boolean(effectiveDeadline)
+                    const deadlineBadge = showDeadlineUrgency
+                      ? getDeadlineBadge(effectiveDeadline, todayIso)
+                      : null
+                    const submittedDateIso = extractIsoDatePart(row.submitted_at)
+                    const signedUrl = signedUrlsById[row.id]
+                    const needsAction =
+                      editable &&
+                      (!row.submitted_at || hasReviewerFeedbackStatus(row.status))
+                    const actionLabel = hasReviewerFeedbackStatus(row.status)
+                      ? 'Resubmit'
+                      : row.submitted_at
+                        ? 'Edit submission'
+                        : 'Submit work'
+                    const attachmentName = getAttachmentDisplayName(
+                      row.submission_attachment_url,
+                    )
+
+                    return (
+                      <tr key={row.id}>
+                        <th
+                          scope="row"
+                          className="intern-task-primary-cell font-normal"
+                        >
+                          <div className="min-w-0 w-full">
+                            <p className="text-sm font-semibold leading-snug text-ink break-words">
+                              {row.title}
+                            </p>
+                            <p className="mt-0.5 text-xs font-normal text-ink-muted">
+                              Assigned by {assignerName}
+                            </p>
+
+                            {row.description ? (
+                              <p className="mt-2 whitespace-pre-line text-sm font-normal leading-[1.55] text-ink-muted text-pretty break-words">
+                                {row.description}
+                              </p>
+                            ) : null}
+
+                            {row.completion_description ||
+                            row.submission_attachment_url ||
+                            row.submitted_at ? (
+                              <div className="mt-3 w-full rounded-lg border border-rule border-s-2 border-s-accent/55 bg-surface-subtle px-3.5 py-2.5 text-xs font-normal">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                                  <p className="font-semibold text-ink">
+                                    Your submission
+                                  </p>
+                                  {submittedDateIso ? (
+                                    <p className="tabular-nums text-ink-muted">
+                                      Submitted on{' '}
+                                      <time dateTime={submittedDateIso}>
+                                        {formatCalendarDate(submittedDateIso)}
+                                      </time>
+                                    </p>
+                                  ) : null}
+                                </div>
+                                {row.completion_description ? (
+                                  <p className="mt-1 whitespace-pre-line leading-[1.5] text-ink-muted text-pretty break-words">
+                                    {row.completion_description}
+                                  </p>
+                                ) : null}
+                                {row.submission_attachment_url ? (
+                                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    <button
+                                      type="button"
+                                      disabled={openingId === row.id}
+                                      onClick={() => handleOpenAttachment(row)}
+                                      className="inline-flex min-h-7 items-center gap-1 font-medium text-accent underline underline-offset-4 hover:text-accent-hover disabled:opacity-60"
+                                    >
+                                      <PaperclipIcon className="size-3.5" />
+                                      <span>
+                                        {openingId === row.id
+                                          ? 'Generating link…'
+                                          : 'View attachment'}
+                                        <span className="visually-hidden">
+                                          {' '}
+                                          {attachmentName} for {row.title}
+                                        </span>
+                                      </span>
+                                    </button>
+                                    <FileNameLabel
+                                      objectPath={row.submission_attachment_url}
+                                    />
+                                    {signedUrl ? (
+                                      <a
+                                        href={signedUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-medium text-ink underline underline-offset-2 hover:text-accent"
+                                      >
+                                        Open signed link
+                                        <span className="visually-hidden">
+                                          {' '}
+                                          for {row.title}
+                                        </span>
+                                      </a>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </div>
+                            ) : null}
+
+                            {hasReviewerFeedbackStatus(row.status) ? (
+                              <ReturnedRemarks
+                                remarks={row.reviewer_remarks}
+                                status={row.status}
+                              />
+                            ) : null}
+                          </div>
+                        </th>
+
+                        <td data-label="Deadline" className="whitespace-nowrap">
+                          <div className="flex flex-col">
+                            <time
+                              dateTime={effectiveDeadline}
+                              className="text-sm font-medium tabular-nums text-ink"
+                            >
+                              {formatCalendarDate(effectiveDeadline)}
+                            </time>
+                            {deadlineBadge ? (
+                              <span
+                                className={`mt-0.5 text-xs tabular-nums ${DEADLINE_TONE_CLASSES[deadlineBadge.tone]}`}
+                              >
+                                {deadlineBadge.label}
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
+
+                        <td data-label="Priority" className="whitespace-nowrap">
+                          <PriorityBadge priority={row.priority} />
+                        </td>
+
+                        <td data-label="Status" className="whitespace-nowrap">
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusBadge status={row.status} />
+                            {row.status === 'pending' ? (
+                              <span className="text-xs text-ink-muted">
+                                {row.submitted_at
+                                  ? 'Awaiting review'
+                                  : 'Not submitted'}
+                              </span>
+                            ) : null}
+                          </div>
+                        </td>
+
+                        <td
+                          data-label="Action"
+                          className="col-action whitespace-nowrap"
+                        >
+                          <div className="intern-task-action-wrap">
+                            {editable ? (
+                              <button
+                                type="button"
+                                onClick={() => openSubmissionDialog(row)}
+                                className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                                  needsAction
+                                    ? 'bg-accent-solid text-on-accent hover:bg-accent-solid-hover'
+                                    : 'border border-rule bg-surface text-ink hover:bg-surface-subtle'
+                                }`}
+                              >
+                                <EditIcon className="size-3.5" />
+                                <span>{actionLabel}</span>
+                                <span className="visually-hidden">
+                                  {' '}
+                                  for {row.title}
+                                </span>
+                              </button>
+                            ) : (
+                              <span className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-ink-muted">
+                                <LockIcon className="size-3.5" />
+                                <span>Locked</span>
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 

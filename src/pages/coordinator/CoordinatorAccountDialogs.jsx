@@ -21,12 +21,14 @@ const ROLE_LABELS = {
 
 export function AccountStatusBadge({ isActive }) {
   return isActive ? (
-    <span className="inline-flex items-center rounded-[5px] border border-success-border/45 bg-success-tint px-2 py-0.5 text-xs font-medium whitespace-nowrap text-success">
-      Active
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-success">
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-success" />
+      <span>Active</span>
     </span>
   ) : (
-    <span className="inline-flex items-center rounded-[5px] border border-rule bg-surface-subtle px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink-muted">
-      Deactivated
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-ink-muted">
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-ink-muted" />
+      <span>Deactivated</span>
     </span>
   )
 }

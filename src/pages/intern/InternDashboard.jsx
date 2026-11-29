@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertMessage } from '../../components/AlertMessage'
-import { NavIcon, PlusIcon } from '../../components/Icons'
+import { ChevronRightIcon, PlusIcon } from '../../components/Icons'
 import { ReturnedRemarks } from '../../components/ReturnedRemarks'
 import { StatusBadge } from '../../components/StatusBadge'
 import { useAuth } from '../../context/useAuth'
@@ -13,6 +13,7 @@ import {
   buildInternDashboardMetrics,
   getRequiredInternshipHours,
 } from '../../lib/internDashboardUtils'
+import { getUserInitials } from '../../lib/roleRoutes'
 import {
   resolveHostOrganizationName,
   runWithSchemaFallback,
@@ -170,50 +171,53 @@ export function InternDashboard() {
   )
 
   const displayName = profile?.full_name?.trim() || 'Intern'
+  const initials = getUserInitials(displayName)
   const profileDetails = [
     resolveHostOrganizationName(profile),
     profile?.department_office?.trim(),
-    profile?.student_id_no?.trim()
-      ? `Student ID ${profile.student_id_no.trim()}`
-      : '',
   ].filter(Boolean)
+  const approvedNumericText = formatDecimalHours(
+    metrics.approvedAttendanceMinutes,
+  ).replace(/\s*hrs?$/i, '')
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="max-w-5xl space-y-6">
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1
             id="main-content"
             tabIndex={-1}
-            className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+            className="ledger-title text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
           >
             Welcome back, {displayName}
           </h1>
-          <p className="mt-1.5 text-sm leading-[1.55] text-ink-muted">
-            {profileDetails.length > 0
-              ? `${profileDetails.join(' — ')} — `
-              : ''}
-            Work week of{' '}
-            <span className="font-medium tabular-nums text-ink">
-              {metrics.currentWeekLabel}
-            </span>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+            <span className="tabular-nums">{metrics.currentWeekLabel}</span>
+            {profileDetails.length > 0 ? ` · ${profileDetails.join(' · ')}` : ''}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <Link
+          to="/intern/profile"
+          aria-label="Open profile"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-accent/25 bg-accent-tint text-xs font-semibold text-accent md:hidden"
+        >
+          {initials}
+        </Link>
+
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
           <Link
             to="/intern/attendance"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
           >
             <PlusIcon className="size-4" />
-            <span>Submit attendance</span>
+            <span>Log attendance</span>
           </Link>
           <Link
             to="/intern/accomplishments"
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] border border-rule bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-input-border bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
-            <PlusIcon className="size-4" />
-            <span>Add accomplishment</span>
+            Add daily log
           </Link>
         </div>
       </header>
@@ -229,7 +233,7 @@ export function InternDashboard() {
           <button
             type="button"
             onClick={() => setReloadCounter((count) => count + 1)}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-input-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
           >
             Retry
           </button>
@@ -239,7 +243,7 @@ export function InternDashboard() {
       {loading ? (
         <section
           aria-label="Loading internship overview"
-          className="flex items-center gap-3 rounded-[6px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted"
+          className="flex items-center gap-3 rounded-2xl border border-rule bg-surface-subtle px-5 py-12 text-sm text-ink-muted"
         >
           <progress
             aria-label="Loading intern dashboard"
@@ -249,295 +253,282 @@ export function InternDashboard() {
         </section>
       ) : (
         <>
+          {/* Minimalist Approved Internship Hours Summary */}
           <section
             aria-labelledby="internship-progress-label"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="rounded-2xl border border-rule bg-surface-subtle p-4 sm:p-5"
           >
-            <div className="border-b border-rule px-5 py-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h2
-                    id="internship-progress-label"
-                    className="text-sm font-semibold text-ink"
-                  >
-                    Overall internship progress
-                  </h2>
-                  <p className="mt-1 text-xs tabular-nums text-ink-muted">
-                    {formatDecimalHours(metrics.approvedAttendanceMinutes)}{' '}
-                    approved of {metrics.requiredHours} hrs required
-                    {metrics.pendingAttendanceMinutes > 0
-                      ? ` (${formatDurationMinutes(metrics.pendingAttendanceMinutes)} pending review)`
-                      : ''}
-                  </p>
-                </div>
-
-                <span className="text-sm font-semibold tabular-nums text-ink">
-                  {metrics.progressPercent.toFixed(1)}%
-                </span>
-              </div>
-
-              <div className="mt-3.5">
-                <progress
-                  value={metrics.approvedAttendanceHours}
-                  max={metrics.requiredHours}
-                  aria-labelledby="internship-progress-label"
-                  className={`internship-progress${metrics.isGoalComplete ? ' is-complete' : ''}`}
-                />
-              </div>
-            </div>
-
-            <div className="dashboard-metric-wrap">
-              <dl
-                aria-label="Key internship metrics"
-                className="dashboard-metric-grid bg-surface"
+            <div className="flex items-baseline justify-between gap-2">
+              <h2
+                id="internship-progress-label"
+                className="text-xs font-medium text-ink-muted sm:text-sm"
               >
-                <div className="dashboard-metric-cell">
-                  <dt className="text-xs font-medium text-ink-muted">
-                    Approved hours
-                  </dt>
-                  <dd className="text-lg font-semibold tabular-nums text-ink">
-                    {formatDurationMinutes(metrics.approvedAttendanceMinutes)}
-                  </dd>
-                  <dd className="text-xs tabular-nums text-ink-muted">
-                    {metrics.approvedAttendanceCount > 0
-                      ? `${formatDecimalHours(metrics.approvedAttendanceMinutes)} from ${metrics.approvedAttendanceCount} approved ${metrics.approvedAttendanceCount === 1 ? 'entry' : 'entries'}`
-                      : 'No approved attendance yet'}
-                  </dd>
-                </div>
-
-                <div className="dashboard-metric-cell">
-                  <dt className="text-xs font-medium text-ink-muted">
-                    Remaining required hours
-                  </dt>
-                  <dd className="text-lg font-semibold tabular-nums text-ink">
-                    {formatDurationMinutes(metrics.remainingMinutes)}
-                  </dd>
-                  <dd className="text-xs tabular-nums text-ink-muted">
-                    {metrics.isGoalComplete
-                      ? 'Required hour target met'
-                      : `${formatDecimalHours(metrics.remainingMinutes)} of ${metrics.requiredHours} hr target`}
-                  </dd>
-                </div>
-
-                <div className="dashboard-metric-cell">
-                  <dt className="text-xs font-medium text-ink-muted">
-                    Pending submissions
-                  </dt>
-                  <dd className="text-lg font-semibold tabular-nums text-ink">
-                    {metrics.pendingSubmissionsCount}
-                  </dd>
-                  <dd className="text-xs tabular-nums text-ink-muted">
-                    {metrics.needsRevisionCount > 0
-                      ? `${metrics.returnedSubmissionsCount} returned, ${metrics.rejectedSubmissionsCount} rejected`
-                      : metrics.pendingSubmissionsCount > 0
-                        ? 'Awaiting supervisor review'
-                        : 'No items awaiting review'}
-                  </dd>
-                </div>
-
-                <div className="dashboard-metric-cell">
-                  <dt className="text-xs font-medium text-ink-muted">
-                    Completed tasks
-                  </dt>
-                  <dd className="text-lg font-semibold tabular-nums text-ink">
-                    {metrics.completedTasksCount}
-                  </dd>
-                  <dd className="text-xs tabular-nums text-ink-muted">
-                    {metrics.totalTasksCount > 0
-                      ? `of ${metrics.totalTasksCount} assigned ${metrics.totalTasksCount === 1 ? 'task' : 'tasks'}`
-                      : 'No tasks assigned yet'}
-                  </dd>
-                </div>
-              </dl>
+                Approved internship hours
+              </h2>
+              <span className="text-xs font-semibold tabular-nums text-accent sm:text-sm">
+                {metrics.progressPercent.toFixed(1)}%
+              </span>
             </div>
+
+            <div className="mt-2 flex flex-wrap items-baseline gap-2">
+              <span className="text-[clamp(1.875rem,1.6rem+1vw,2.375rem)] font-semibold leading-none tracking-[-0.025em] tabular-nums text-ink">
+                {approvedNumericText}
+              </span>
+              <span className="text-sm tabular-nums text-ink-muted">
+                of {metrics.requiredHours} hrs
+              </span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-rule"
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-300 ${
+                  metrics.isGoalComplete
+                    ? 'bg-success-border'
+                    : 'bg-accent-solid'
+                }`}
+                style={{ width: `${Math.min(100, metrics.progressPercent)}%` }}
+              />
+            </div>
+
+            <progress
+              value={metrics.approvedAttendanceHours}
+              max={metrics.requiredHours}
+              aria-labelledby="internship-progress-label"
+              className="visually-hidden"
+            />
+
+            <dl
+              aria-label="Key internship metrics"
+              className="mt-4 grid grid-cols-3 gap-2 border-t border-rule pt-3.5"
+            >
+              <div className="min-w-0">
+                <dd className="text-sm font-semibold tabular-nums text-ink sm:text-base">
+                  {formatDecimalHours(metrics.remainingMinutes).replace(
+                    /\s*hrs?$/i,
+                    'h',
+                  )}
+                </dd>
+                <dt className="text-xs text-ink-muted">Remaining</dt>
+              </div>
+              <div className="min-w-0">
+                <dd
+                  className={`text-sm font-semibold tabular-nums sm:text-base ${
+                    metrics.needsRevisionCount > 0 ? 'text-error' : 'text-ink'
+                  }`}
+                >
+                  {metrics.pendingSubmissionsCount}
+                </dd>
+                <dt className="text-xs text-ink-muted">
+                  {metrics.needsRevisionCount > 0
+                    ? `${metrics.needsRevisionCount} returned`
+                    : 'Pending'}
+                </dt>
+              </div>
+              <div className="min-w-0">
+                <dd className="text-sm font-semibold tabular-nums text-ink sm:text-base">
+                  {metrics.completedTasksCount} / {metrics.totalTasksCount}
+                </dd>
+                <dt className="text-xs text-ink-muted">Tasks done</dt>
+              </div>
+            </dl>
           </section>
 
+          {/* Mobile Quick Actions (stacks safely on <= 339px, 2-col on 340px+) */}
+          <div className="grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2 md:hidden">
+            <Link
+              to="/intern/attendance"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-accent-solid px-3 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
+            >
+              <PlusIcon className="size-4 shrink-0" />
+              <span>Log attendance</span>
+            </Link>
+            <Link
+              to="/intern/accomplishments"
+              className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-input-border bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Add daily log
+            </Link>
+          </div>
+
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+            {/* This Week Mon-Sat Strip */}
             <section
               aria-labelledby="weekly-attendance-heading"
-              className="flex flex-col overflow-hidden rounded-[6px] border border-rule bg-surface xl:col-span-7"
+              className="space-y-3 md:rounded-2xl md:border md:border-rule md:bg-surface md:p-5 xl:col-span-7"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-                <div>
-                  <h2
-                    id="weekly-attendance-heading"
-                    className="text-sm font-semibold text-ink"
-                  >
-                    Weekly attendance summary
-                  </h2>
-                  <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                    Monday–Saturday, {metrics.currentWeekLabel}
-                  </p>
-                </div>
-
+              <div className="flex items-baseline justify-between gap-2">
+                <h2
+                  id="weekly-attendance-heading"
+                  className="text-sm font-semibold text-ink"
+                >
+                  This week
+                </h2>
                 <Link
                   to="/intern/attendance"
-                  className="inline-flex min-h-8 items-center text-xs font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                  className="text-xs font-medium tabular-nums text-accent hover:text-accent-hover hover:underline hover:underline-offset-4"
                 >
-                  Open attendance log
+                  {formatDurationMinutes(metrics.weekTotalMinutes)} logged · Open
                 </Link>
               </div>
 
-              <dl className="grid grid-cols-1 divide-y divide-rule border-b border-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <div className="px-5 py-3">
-                  <dt className="text-xs text-ink-muted">Days logged</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
-                    {metrics.currentWeekEntriesCount} / 6 days
-                  </dd>
-                </div>
-                <div className="px-5 py-3">
-                  <dt className="text-xs text-ink-muted">Week hours logged</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
-                    {formatDurationMinutes(metrics.weekTotalMinutes)}
-                  </dd>
-                </div>
-                <div className="px-5 py-3">
-                  <dt className="text-xs text-ink-muted">Approved this week</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
-                    {formatDurationMinutes(metrics.weekApprovedMinutes)}
-                  </dd>
-                </div>
-              </dl>
+              <ol className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+                {metrics.weekDays.map((day) => {
+                  const statusMeta = day.entry
+                    ? getDayStatusMeta(day.entry.status)
+                    : null
 
-              <div className="week-strip-wrap flex flex-1 flex-col justify-between p-5">
-                <ol className="week-strip-grid">
-                  {metrics.weekDays.map((day) => {
-                    const statusMeta = day.entry
-                      ? getDayStatusMeta(day.entry.status)
-                      : null
-
-                    return (
-                      <li
-                        key={day.isoDate}
-                        className={`flex flex-col justify-between rounded-[5px] border p-3 ${
-                          day.isToday
-                            ? 'border-accent/55 bg-accent-tint/45'
-                            : 'border-rule bg-surface-subtle/50'
-                        }`}
-                      >
-                        <div className="flex items-baseline justify-between gap-1">
-                          <span className="text-xs font-semibold text-ink">
-                            {day.dayName}
-                          </span>
-                          <span className="text-[0.6875rem] tabular-nums text-ink-muted">
-                            {day.shortDate}
-                          </span>
-                        </div>
-
-                        <div className="mt-3">
-                          {day.entry && day.minutes !== null ? (
-                            <>
-                              <p className="text-xs font-semibold tabular-nums text-ink">
-                                {formatDurationMinutes(day.minutes)}
-                              </p>
-                              <p
-                                className={`mt-1 inline-flex items-center gap-1.5 text-[0.6875rem] font-medium ${statusMeta.textClass}`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={`size-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`}
-                                />
-                                <span>{statusMeta.label}</span>
-                              </p>
-                            </>
-                          ) : (
-                            <p className="text-xs text-ink-muted">
-                              {day.isToday ? 'Today' : 'No entry'}
-                            </p>
-                          )}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ol>
-
-                {metrics.currentWeekEntriesCount === 0 ? (
-                  <p className="mt-4 text-xs text-ink-muted">
-                    No attendance logged yet for this week. Use{' '}
-                    <Link
-                      to="/intern/attendance"
-                      className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                  return (
+                    <li
+                      key={day.isoDate}
+                      className={`flex flex-col items-center justify-between gap-1.5 rounded-[10px] border px-1 py-2.5 text-center sm:items-stretch sm:p-3 sm:text-start ${
+                        day.isToday
+                          ? 'border-accent bg-accent-tint/70'
+                          : 'border-rule bg-surface-subtle'
+                      }`}
                     >
-                      Weekly Attendance
-                    </Link>{' '}
-                    to record your daily time in and time out.
-                  </p>
-                ) : null}
-              </div>
+                      <div className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-between sm:gap-1">
+                        <span
+                          className={`text-xs font-medium ${
+                            day.isToday ? 'text-accent' : 'text-ink-muted'
+                          }`}
+                        >
+                          <span aria-hidden="true" className="sm:hidden">
+                            {day.dayName.slice(0, 1)}
+                          </span>
+                          <span className="hidden sm:inline">{day.dayName}</span>
+                        </span>
+                        <span className="hidden text-[0.6875rem] tabular-nums text-ink-muted sm:inline">
+                          {day.shortDate}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col items-center gap-1 sm:mt-1 sm:items-start">
+                        {day.entry && day.minutes !== null ? (
+                          <>
+                            <span className="text-xs font-semibold tabular-nums text-ink">
+                              <span className="sm:hidden">
+                                {(day.minutes / 60).toFixed(
+                                  day.minutes % 60 === 0 ? 0 : 1,
+                                )}
+                                h
+                              </span>
+                              <span className="hidden sm:inline">
+                                {formatDurationMinutes(day.minutes)}
+                              </span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium">
+                              <span
+                                aria-hidden="true"
+                                className={`size-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`}
+                              />
+                              <span
+                                className={`hidden sm:inline ${statusMeta.textClass}`}
+                              >
+                                {statusMeta.label}
+                              </span>
+                              <span className="visually-hidden sm:hidden">
+                                {day.dayName}: {statusMeta.label}
+                              </span>
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-xs text-ink-muted">
+                              <span aria-hidden="true" className="sm:hidden">
+                                —
+                              </span>
+                              <span className="hidden sm:inline">
+                                {day.isToday ? 'Today' : 'No entry'}
+                              </span>
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 rounded-full bg-transparent sm:hidden"
+                            />
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+
+              <p className="text-xs tabular-nums text-ink-muted">
+                {metrics.currentWeekEntriesCount} of 6 days logged ·{' '}
+                {formatDurationMinutes(metrics.weekApprovedMinutes)} approved
+                this week
+              </p>
             </section>
 
+            {/* Needs Attention / Upcoming Tasks (clean hairline list) */}
             <section
               aria-labelledby="upcoming-tasks-heading"
-              className="flex flex-col overflow-hidden rounded-[6px] border border-rule bg-surface xl:col-span-5"
+              className="md:rounded-2xl md:border md:border-rule md:bg-surface md:p-5 xl:col-span-5"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-                <div>
-                  <h2
-                    id="upcoming-tasks-heading"
-                    className="text-sm font-semibold text-ink"
-                  >
-                    Upcoming assigned tasks
-                  </h2>
-                  <p className="mt-0.5 text-xs text-ink-muted">
-                    Open deadlines and pending revisions
-                  </p>
-                </div>
-
+              <div className="flex items-baseline justify-between gap-2 pb-2.5">
+                <h2
+                  id="upcoming-tasks-heading"
+                  className="text-sm font-semibold text-ink"
+                >
+                  Needs attention
+                </h2>
                 <Link
                   to="/intern/tasks"
-                  className="inline-flex min-h-8 items-center text-xs font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                  className="text-xs font-medium text-accent hover:text-accent-hover hover:underline hover:underline-offset-4"
                 >
                   View tasks
                 </Link>
               </div>
 
-              {metrics.upcomingTasks.length === 0 ? (
-                <div className="flex flex-1 flex-col items-start justify-center gap-3 p-5">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface-subtle text-ink-muted">
-                      <NavIcon name="tasks" className="size-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-ink">
-                        No open task deadlines
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                        {metrics.totalTasksCount > 0
-                          ? 'All assigned tasks have been approved by your supervisor.'
-                          : 'Tasks assigned by your supervisor will appear here with their deadlines.'}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    to="/intern/tasks"
-                    className="inline-flex min-h-9 items-center rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-                  >
-                    Open tasks
-                  </Link>
+              {metrics.upcomingTasks.length === 0 &&
+              metrics.draftAccomplishmentsCount === 0 ? (
+                <div className="border-t border-rule py-5 text-sm text-ink-muted">
+                  <p className="font-medium text-ink">All caught up</p>
+                  <p className="mt-1 text-xs leading-relaxed">
+                    {metrics.totalTasksCount > 0
+                      ? 'All assigned tasks have been approved by your supervisor.'
+                      : 'Open task deadlines and draft reminders will appear here.'}
+                  </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-rule">
-                  {metrics.upcomingTasks.map((task) => (
-                    <li key={task.id} className="px-5 py-3.5">
-                      <div className="flex items-start justify-between gap-3">
+                <ul className="divide-y divide-rule border-t border-rule">
+                  {metrics.draftAccomplishmentsCount > 0 ? (
+                    <li>
+                      <Link
+                        to="/intern/accomplishments"
+                        className="flex min-h-12 items-center justify-between gap-3 py-3 hover:opacity-85"
+                      >
                         <div className="min-w-0">
-                          <Link
-                            to="/intern/tasks"
-                            className="block truncate text-sm font-medium text-ink hover:text-accent hover:underline hover:underline-offset-4"
-                          >
+                          <p className="text-sm font-medium text-ink">
+                            Weekly report drafts (
+                            {metrics.draftAccomplishmentsCount})
+                          </p>
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            Saved entries ready for weekly submission
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <StatusBadge status="saved_draft" />
+                          <ChevronRightIcon className="size-3.5 text-ink-muted" />
+                        </div>
+                      </Link>
+                    </li>
+                  ) : null}
+
+                  {metrics.upcomingTasks.map((task) => (
+                    <li key={task.id} className="py-3">
+                      <Link
+                        to="/intern/tasks"
+                        className="flex items-start justify-between gap-3 hover:opacity-85"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-ink break-words">
                             {task.title}
-                          </Link>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs tabular-nums">
-                            <time
-                              dateTime={task.effectiveDeadline}
-                              className="text-ink-muted"
-                            >
-                              {formatCalendarDate(task.effectiveDeadline)}
-                            </time>
-                            <span
-                              aria-hidden="true"
-                              className="h-3 w-px bg-rule"
-                            />
+                          </p>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
                             <span
                               className={
                                 DEADLINE_TONE_CLASSES[task.deadlineBadge.tone]
@@ -545,10 +536,22 @@ export function InternDashboard() {
                             >
                               {task.deadlineBadge.label}
                             </span>
+                            <span aria-hidden="true" className="text-ink-muted">
+                              ·
+                            </span>
+                            <time
+                              dateTime={task.effectiveDeadline}
+                              className="text-ink-muted"
+                            >
+                              {formatCalendarDate(task.effectiveDeadline)}
+                            </time>
                           </div>
                         </div>
-                        <StatusBadge status={task.status} />
-                      </div>
+                        <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                          <StatusBadge status={task.status} />
+                          <ChevronRightIcon className="size-3.5 text-ink-muted" />
+                        </div>
+                      </Link>
 
                       {hasReviewerFeedbackStatus(task.status) ? (
                         <ReturnedRemarks
@@ -560,159 +563,148 @@ export function InternDashboard() {
                   ))}
                 </ul>
               )}
-
-              {metrics.totalActiveTasksCount > metrics.upcomingTasks.length ? (
-                <div className="border-t border-rule bg-surface-subtle/50 px-5 py-2.5 text-xs text-ink-muted">
-                  Showing {metrics.upcomingTasks.length} of{' '}
-                  {metrics.totalActiveTasksCount} open tasks.{' '}
-                  <Link
-                    to="/intern/tasks"
-                    className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
-                  >
-                    See all
-                  </Link>
-                </div>
-              ) : null}
             </section>
           </div>
 
+          {/* Recent Submission Activity */}
           <section
             aria-labelledby="recent-activity-heading"
-            className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+            className="md:intern-card md:overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
+            <div className="flex items-baseline justify-between gap-2 pb-2.5 md:border-b md:border-rule md:px-5 md:py-3.5">
               <div>
                 <h2
                   id="recent-activity-heading"
                   className="text-sm font-semibold text-ink"
                 >
-                  Recent submission activity
+                  Recent activity
                 </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Latest attendance logs, weekly accomplishments, and task
-                  records
-                </p>
               </div>
               <span className="text-xs tabular-nums text-ink-muted">
                 {metrics.totalSubmissionsCount}{' '}
-                {metrics.totalSubmissionsCount === 1
-                  ? 'total record'
-                  : 'total records'}
+                {metrics.totalSubmissionsCount === 1 ? 'record' : 'records'}
               </span>
             </div>
 
             {metrics.recentActivity.length === 0 ? (
-              <div className="flex flex-col items-start gap-3 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-ink">
-                    No submissions recorded yet
-                  </p>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    Start by logging your daily attendance, adding a weekly
-                    accomplishment, or checking assigned tasks.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    to="/intern/attendance"
-                    className="inline-flex min-h-9 items-center rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-                  >
-                    Attendance
-                  </Link>
-                  <Link
-                    to="/intern/accomplishments"
-                    className="inline-flex min-h-9 items-center rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-                  >
-                    Accomplishments
-                  </Link>
-                  <Link
-                    to="/intern/tasks"
-                    className="inline-flex min-h-9 items-center rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-                  >
-                    Tasks
-                  </Link>
-                </div>
+              <div className="border-t border-rule py-6 text-sm text-ink-muted md:border-t-0 md:px-5">
+                <p className="font-medium text-ink">
+                  No submissions recorded yet
+                </p>
+                <p className="mt-1 text-xs leading-relaxed">
+                  Start by logging daily attendance, adding an accomplishment, or
+                  reviewing assigned tasks.
+                </p>
               </div>
             ) : (
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="recent-activity-heading"
-                className="table-wrapper"
-              >
-                <table className="submission-table">
-                  <caption className="visually-hidden">
-                    Recent intern submissions and approval statuses
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" className="w-36">
-                        Module
-                      </th>
-                      <th scope="col">Entry</th>
-                      <th scope="col" className="w-44">
-                        Date / Week
-                      </th>
-                      <th scope="col" className="w-36">
-                        Status
-                      </th>
-                      <th scope="col" className="col-action w-24">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {metrics.recentActivity.map((item) => (
-                      <tr key={item.key}>
-                        <td
-                          data-label="Module"
-                          className="whitespace-nowrap text-xs font-medium text-ink-muted"
-                        >
-                          {item.type}
-                        </td>
+              <>
+                <ul className="divide-y divide-rule border-t border-rule md:hidden">
+                  {metrics.recentActivity.map((item) => (
+                    <li key={item.key} className="space-y-1.5 py-3">
+                      <Link
+                        to={item.route}
+                        className="flex items-start justify-between gap-3 hover:opacity-85"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-ink break-words">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
+                            {item.type} · {item.periodLabel}
+                          </p>
+                        </div>
+                        <StatusBadge status={item.status} />
+                      </Link>
+                      {hasReviewerFeedbackStatus(item.status) ? (
+                        <ReturnedRemarks
+                          remarks={item.reviewerRemarks}
+                          status={item.status}
+                        />
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
 
-                        <td data-label="Entry">
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-ink">
-                              {item.title}
-                            </p>
-                            {hasReviewerFeedbackStatus(item.status) ? (
-                              <ReturnedRemarks
-                                remarks={item.reviewerRemarks}
-                                status={item.status}
-                              />
-                            ) : null}
-                          </div>
-                        </td>
-
-                        <td
-                          data-label="Date / Week"
-                          className="whitespace-nowrap text-sm tabular-nums text-ink-muted"
-                        >
-                          {item.periodLabel}
-                        </td>
-
-                        <td data-label="Status">
-                          <StatusBadge status={item.status} />
-                        </td>
-
-                        <td data-label="Action" className="col-action">
-                          <Link
-                            to={item.route}
-                            className="inline-flex min-h-8 items-center text-xs font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
-                          >
-                            Open
-                            <span className="visually-hidden">
-                              {' '}
-                              {item.type}
-                            </span>
-                          </Link>
-                        </td>
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="recent-activity-heading"
+                  className="table-wrapper hidden md:block"
+                >
+                  <table className="submission-table">
+                    <caption className="visually-hidden">
+                      Recent intern submissions and approval statuses
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="w-36">
+                          Module
+                        </th>
+                        <th scope="col">Entry</th>
+                        <th scope="col" className="w-44">
+                          Date / Week
+                        </th>
+                        <th scope="col" className="w-36">
+                          Status
+                        </th>
+                        <th scope="col" className="col-action w-24">
+                          Action
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {metrics.recentActivity.map((item) => (
+                        <tr key={item.key}>
+                          <td
+                            data-label="Module"
+                            className="whitespace-nowrap text-xs font-medium text-ink-muted"
+                          >
+                            {item.type}
+                          </td>
+
+                          <td data-label="Entry">
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-ink">
+                                {item.title}
+                              </p>
+                              {hasReviewerFeedbackStatus(item.status) ? (
+                                <ReturnedRemarks
+                                  remarks={item.reviewerRemarks}
+                                  status={item.status}
+                                />
+                              ) : null}
+                            </div>
+                          </td>
+
+                          <td
+                            data-label="Date / Week"
+                            className="whitespace-nowrap text-sm tabular-nums text-ink-muted"
+                          >
+                            {item.periodLabel}
+                          </td>
+
+                          <td data-label="Status">
+                            <StatusBadge status={item.status} />
+                          </td>
+
+                          <td data-label="Action" className="col-action">
+                            <Link
+                              to={item.route}
+                              className="inline-flex min-h-8 items-center text-xs font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+                            >
+                              Open
+                              <span className="visually-hidden">
+                                {' '}
+                                {item.type}
+                              </span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
         </>

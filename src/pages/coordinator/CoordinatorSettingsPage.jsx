@@ -79,9 +79,9 @@ export function CoordinatorSettingsPage() {
       {/* Appearance */}
       <section
         aria-labelledby="settings-appearance-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+        className="intern-card overflow-hidden"
       >
-        <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+        <div className="border-b border-rule px-5 py-3.5">
           <h2
             id="settings-appearance-heading"
             className="text-sm font-semibold text-ink"
@@ -101,7 +101,7 @@ export function CoordinatorSettingsPage() {
               return (
                 <label
                   key={option.value}
-                  className={`flex cursor-pointer flex-col gap-1 rounded-[5px] border p-3.5 transition-colors ${
+                  className={`flex cursor-pointer flex-col gap-1 rounded-[10px] border p-3.5 transition-colors ${
                     active
                       ? 'border-accent bg-accent-tint/50'
                       : 'border-rule bg-surface hover:bg-surface-subtle'
@@ -131,9 +131,9 @@ export function CoordinatorSettingsPage() {
       {/* Workspace Defaults */}
       <section
         aria-labelledby="settings-workspace-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+        className="intern-card overflow-hidden"
       >
-        <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
+        <div className="border-b border-rule px-5 py-3.5">
           <h2
             id="settings-workspace-heading"
             className="text-sm font-semibold text-ink"
@@ -200,9 +200,9 @@ export function CoordinatorSettingsPage() {
       {/* Monitoring & Governance Standards */}
       <section
         aria-labelledby="settings-policy-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+        className="intern-card overflow-hidden"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-5 py-3.5">
           <div>
             <h2
               id="settings-policy-heading"

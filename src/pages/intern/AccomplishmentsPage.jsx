@@ -1064,32 +1064,32 @@ export function AccomplishmentsPage() {
   }
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-5xl space-y-5">
       {/* Page Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1
             id="main-content"
             tabIndex={-1}
-            className="ledger-title text-[clamp(1.5rem,1.25rem+0.75vw,1.875rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+            className="ledger-title text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
           >
             Accomplishments
           </h1>
-          <p className="mt-1.5 max-w-[64ch] text-sm leading-[1.55] text-ink-muted">
-            Log daily activities and outputs for each Monday–Saturday reporting
-            week and complete one weekly reflection.
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Daily logs and weekly report
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             disabled={!hasWeeklyDocumentData && !hasUnsavedReflectionChanges}
             onClick={requestOpenWeeklyDocument}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[5px] border border-rule bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-55"
+            aria-label="View Weekly Document"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-input-border bg-surface px-2.5 py-2 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-55 sm:px-3.5 sm:text-sm"
           >
             <DocumentIcon className="size-4 text-ink-muted" />
-            <span>View Weekly Document</span>
+            <span className="hidden sm:inline">View Weekly Document</span>
           </button>
           <button
             type="button"
@@ -1102,10 +1102,13 @@ export function AccomplishmentsPage() {
                   : undefined
             }
             onClick={openCreateDialog}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-accent-solid px-3.5 py-2 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 sm:text-sm"
           >
             <PlusIcon className="size-4" />
-            <span>Add Daily Entry</span>
+            <span>
+              <span className="sm:hidden">Entry</span>
+              <span className="hidden sm:inline">Add Daily Entry</span>
+            </span>
           </button>
         </div>
       </header>
@@ -1118,122 +1121,99 @@ export function AccomplishmentsPage() {
       {/* Reporting Week & Daily Accomplishments */}
       <section
         aria-labelledby="accomplishments-list-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+        className="space-y-4"
       >
-        <div className="flex flex-col gap-3.5 border-b border-rule bg-surface-subtle px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-              <h2
-                id="accomplishments-list-heading"
-                className="text-base font-semibold tabular-nums text-ink"
-              >
-                {weekRangeLabel}
-              </h2>
-              <span className="text-xs text-ink-muted">Monday – Saturday</span>
-              {!loadingList ? (
-                <WeeklyStatusBadge statusKey={weeklyStatus.headerKey} />
-              ) : null}
-            </div>
-
-            {!loadingList ? (
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-ink-muted">
-                <span className="font-medium text-ink">
-                  {items.length}{' '}
-                  {items.length === 1 ? 'daily entry' : 'daily entries'}
-                </span>
-                {weeklyStatus.draftCount > 0 ? (
-                  <>
-                    <span aria-hidden="true" className="h-3 w-px bg-rule" />
-                    <span className="font-medium text-ink">
-                      {weeklyStatus.draftCount} saved (not submitted)
-                    </span>
-                  </>
-                ) : null}
-                <span aria-hidden="true" className="h-3 w-px bg-rule" />
-                <span>{weeklyStatus.approvedCount} approved</span>
-                <span aria-hidden="true" className="h-3 w-px bg-rule" />
-                <span>{weeklyStatus.pendingCount} pending review</span>
-                <span aria-hidden="true" className="h-3 w-px bg-rule" />
-                <span>{weeklyStatus.returnedCount} returned</span>
-                {weeklyStatus.rejectedCount > 0 ? (
-                  <>
-                    <span aria-hidden="true" className="h-3 w-px bg-rule" />
-                    <span>{weeklyStatus.rejectedCount} rejected</span>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Reporting week navigation"
-              className="inline-flex overflow-hidden rounded-[5px] border border-rule bg-surface"
-            >
+        <div className="space-y-2.5 rounded-[12px] border border-rule bg-surface-subtle p-3 sm:p-4">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
               <button
                 type="button"
                 onClick={() => handleWeekShift(-7)}
                 aria-label="Previous week"
-                className="inline-flex min-h-9 items-center gap-1 border-e border-rule px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-ink hover:bg-surface"
               >
-                <ChevronLeftIcon className="size-3.5" />
-                <span className="hidden sm:inline">Previous</span>
+                <ChevronLeftIcon className="size-4" />
               </button>
-              <button
-                type="button"
-                disabled={isCurrentWeek}
-                onClick={() => navigateToWeekDate(getTodayIsoDate())}
-                className="inline-flex min-h-9 items-center border-e border-rule px-3 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-default disabled:bg-surface-subtle disabled:text-ink-muted"
-              >
-                This Week
-              </button>
+              <div className="min-w-0 text-center sm:text-start">
+                <h2
+                  id="accomplishments-list-heading"
+                  className="text-sm font-semibold tabular-nums text-ink"
+                >
+                  {weekRangeLabel}
+                </h2>
+                <p className="text-xs text-ink-muted">Monday – Saturday</p>
+              </div>
               <button
                 type="button"
                 onClick={() => handleWeekShift(7)}
                 aria-label="Next week"
-                className="inline-flex min-h-9 items-center gap-1 px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-ink hover:bg-surface"
               >
-                <span className="hidden sm:inline">Next</span>
-                <ChevronRightIcon className="size-3.5" />
+                <ChevronRightIcon className="size-4" />
               </button>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-[5px] border border-rule bg-surface px-2.5 min-h-9">
-              <label
-                htmlFor="week-selector-input"
-                className="whitespace-nowrap text-xs font-medium text-ink-muted"
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2.5 sm:border-t-0 sm:pt-0">
+              <button
+                type="button"
+                disabled={isCurrentWeek}
+                onClick={() => navigateToWeekDate(getTodayIsoDate())}
+                className="inline-flex min-h-9 items-center rounded-lg border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-default disabled:text-ink-muted"
               >
-                Jump to week
-              </label>
-              <input
-                id="week-selector-input"
-                type="date"
-                value={filterDate}
-                onChange={(event) => {
-                  if (event.target.value) {
-                    navigateToWeekDate(event.target.value)
-                  }
-                }}
-                className="min-h-8 border-0 bg-transparent py-1 text-xs tabular-nums text-ink outline-none focus-visible:ring-0"
-              />
+                This Week
+              </button>
+
+              <div className="inline-flex min-h-9 min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-input-border bg-surface px-2.5 sm:flex-initial">
+                <label
+                  htmlFor="week-selector-input"
+                  className="whitespace-nowrap text-xs text-ink-muted"
+                >
+                  Jump
+                </label>
+                <input
+                  id="week-selector-input"
+                  type="date"
+                  value={filterDate}
+                  onChange={(event) => {
+                    if (event.target.value) {
+                      navigateToWeekDate(event.target.value)
+                    }
+                  }}
+                  className="min-h-8 min-w-0 flex-1 border-0 bg-transparent py-1 text-xs tabular-nums text-ink outline-none focus-visible:ring-0"
+                />
+              </div>
             </div>
           </div>
+
+          {!loadingList ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2.5 text-xs">
+              <span className="tabular-nums text-ink-muted">
+                {items.length}{' '}
+                {items.length === 1 ? 'entry logged' : 'entries logged'}
+                {weeklyStatus.approvedCount > 0
+                  ? ` · ${weeklyStatus.approvedCount} approved`
+                  : ''}
+                {weeklyStatus.returnedCount > 0
+                  ? ` · ${weeklyStatus.returnedCount} returned`
+                  : ''}
+              </span>
+              <WeeklyStatusBadge statusKey={weeklyStatus.headerKey} />
+            </div>
+          ) : null}
         </div>
 
         {!loadingList && canSubmitWeeklyReport ? (
-          <div className="flex flex-col gap-3 border-b border-rule bg-accent-tint/55 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-accent/25 bg-accent-tint p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-ink">
+              <p className="text-xs font-semibold text-ink sm:text-sm">
                 {weeklyStatus.draftCount}{' '}
                 {weeklyStatus.draftCount === 1
-                  ? 'daily entry saved — not yet submitted'
-                  : 'daily entries saved — not yet submitted'}
+                  ? 'saved draft ready to submit'
+                  : 'saved drafts ready to submit'}
               </p>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Your supervisor can already view your saved daily updates in
-                read-only mode. When your week&apos;s entries and reflection are
-                ready, submit the complete weekly report for formal review.
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                Your supervisor can view saved daily updates read-only now.
+                Submit once your week and reflection are complete.
               </p>
             </div>
             <button
@@ -1242,16 +1222,16 @@ export function AccomplishmentsPage() {
                 setSubmitWeekError('')
                 setSubmitWeekDialogOpen(true)
               }}
-              className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[5px] bg-accent-solid px-4 py-1.5 text-xs font-medium text-on-accent hover:bg-accent-solid-hover"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-accent-solid px-4 py-2 text-xs font-medium text-on-accent hover:bg-accent-solid-hover"
             >
               <SendReportIcon className="size-3.5" />
-              <span>Submit Weekly Report</span>
+              <span>Submit weekly report</span>
             </button>
           </div>
         ) : null}
 
         {loadingList ? (
-          <div className="flex items-center gap-3 px-5 py-10 text-sm text-ink-muted">
+          <div className="flex items-center gap-3 rounded-2xl border border-rule bg-surface-subtle px-5 py-10 text-sm text-ink-muted">
             <progress
               aria-label="Loading accomplishments"
               className="loading-spinner"
@@ -1259,16 +1239,16 @@ export function AccomplishmentsPage() {
             <span>Loading weekly accomplishments…</span>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-start gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface-subtle text-ink-muted">
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-rule bg-surface-subtle px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-rule bg-surface text-ink-muted">
                 <NavIcon name="accomplishments" className="size-4" />
               </span>
               <div>
                 <p className="text-sm font-semibold text-ink">
                   No daily entries for {weekRangeLabel}
                 </p>
-                <p className="mt-1 text-sm text-ink-muted">
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                   Add one row per workday (Monday–Saturday) with your activity
                   and output to build this week&apos;s report.
                 </p>
@@ -1278,112 +1258,65 @@ export function AccomplishmentsPage() {
             <button
               type="button"
               onClick={openCreateDialog}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[5px] border border-rule bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-accent-solid px-4 text-xs font-medium text-on-accent hover:bg-accent-solid-hover"
             >
               <PlusIcon className="size-4" />
-              <span>Add Daily Entry</span>
+              <span>Add daily entry</span>
             </button>
           </div>
         ) : (
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby="accomplishments-list-heading"
-            className="table-wrapper"
-          >
-            <table className="submission-table is-compact intern-accomplishments-table">
-              <caption className="visually-hidden">
-                Daily accomplishments for the reporting week {weekRangeLabel}
-              </caption>
-              <colgroup>
-                <col className="intern-acc-col-date" />
-                <col className="intern-acc-col-activity" />
-                <col className="intern-acc-col-output" />
-                <col className="intern-acc-col-attachment" />
-                <col className="intern-acc-col-status" />
-                <col className="intern-acc-col-action" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Activity / Task Performed</th>
-                  <th scope="col">Output / Result</th>
-                  <th scope="col">Attachment</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="col-action">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((row) => {
-                  const editable = isEditableAccomplishment(row)
-                  const deletable = isDeletableAccomplishment(row)
-                  const displayStatus = getAccomplishmentDisplayStatus(row)
-                  const signedUrl = signedUrlsById[row.id]
-                  const activitySummary =
-                    row.description?.trim() || row.title?.trim() || '—'
-                  const outputText = row.output_result?.trim() || ''
-                  const datePrimary = row.entry_date
-                    ? formatWeekdayCalendarDate(row.entry_date)
-                    : 'Legacy entry'
+          <>
+            {/* Minimal Hairline-Divided Mobile Daily Entries (< md) */}
+            <div className="divide-y divide-rule border-t border-rule md:hidden">
+              {items.map((row) => {
+                const editable = isEditableAccomplishment(row)
+                const deletable = isDeletableAccomplishment(row)
+                const displayStatus = getAccomplishmentDisplayStatus(row)
+                const signedUrl = signedUrlsById[row.id]
+                const activitySummary =
+                  row.description?.trim() || row.title?.trim() || '—'
+                const outputText = row.output_result?.trim() || ''
+                const datePrimary = row.entry_date
+                  ? formatWeekdayCalendarDate(row.entry_date)
+                  : 'Legacy entry'
+                const needsRevision = hasReviewerFeedbackStatus(row.status)
 
-                  return (
-                    <tr key={row.id}>
-                      <th
-                        scope="row"
-                        className="intern-acc-date-cell font-normal"
-                      >
-                        {row.entry_date ? (
-                          <span className="text-sm font-medium tabular-nums text-ink">
-                            {datePrimary}
-                          </span>
-                        ) : (
-                          <div>
-                            <p className="text-sm font-medium text-ink">
-                              Legacy entry
-                            </p>
-                            <p className="mt-0.5 text-xs italic text-ink-muted">
-                              Daily date not recorded
-                            </p>
-                          </div>
-                        )}
-                      </th>
+                return (
+                  <article key={row.id} className="space-y-1.5 py-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold tabular-nums text-ink">
+                        {datePrimary}
+                      </h3>
+                      <StatusBadge status={displayStatus} />
+                    </div>
 
-                      <td data-label="Activity / Task Performed">
-                        <div className="min-w-0">
-                          <p className="line-clamp-3 text-sm leading-[1.5] text-ink break-words">
-                            {activitySummary}
-                          </p>
-                          {hasReviewerFeedbackStatus(row.status) ? (
-                            <ReturnedRemarks
-                              remarks={row.reviewer_remarks}
-                              status={row.status}
-                            />
-                          ) : null}
-                        </div>
-                      </td>
+                    <p className="text-sm leading-snug text-ink break-words">
+                      {activitySummary}
+                    </p>
 
-                      <td data-label="Output / Result">
-                        {outputText ? (
-                          <p className="line-clamp-3 text-sm leading-[1.5] text-ink-muted break-words">
-                            {outputText}
-                          </p>
-                        ) : (
-                          <span className="text-xs italic text-ink-muted">
-                            Not provided
-                          </span>
-                        )}
-                      </td>
+                    <p className="text-xs leading-relaxed text-ink-muted break-words">
+                      Output:{' '}
+                      {outputText || (
+                        <span className="italic">Not provided</span>
+                      )}
+                    </p>
 
-                      <td data-label="Attachment">
+                    {needsRevision ? (
+                      <ReturnedRemarks
+                        remarks={row.reviewer_remarks}
+                        status={row.status}
+                      />
+                    ) : null}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                      <div className="min-w-0">
                         {row.attachment_url ? (
-                          <div className="flex min-w-0 flex-col items-start gap-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
                               disabled={openingId === row.id}
                               onClick={() => handleOpenAttachment(row)}
-                              className="inline-flex max-w-full min-h-8 items-center gap-1.5 rounded-[5px] border border-rule bg-surface-subtle px-2.5 text-xs font-medium text-accent hover:border-accent/45 hover:bg-accent-tint/50 disabled:opacity-60"
+                              className="inline-flex min-h-9 max-w-full items-center gap-1 font-medium text-accent hover:underline hover:underline-offset-4 disabled:opacity-60"
                             >
                               <PaperclipIcon className="size-3.5 shrink-0" />
                               {openingId === row.id ? (
@@ -1400,116 +1333,277 @@ export function AccomplishmentsPage() {
                                 href={signedUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[11px] font-medium text-ink-muted underline underline-offset-2 hover:text-accent"
+                                className="font-medium text-ink-muted underline underline-offset-2 hover:text-accent"
                               >
                                 Direct link
                               </a>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-xs text-ink-muted">None</span>
+                          <span className="text-ink-muted">No attachment</span>
                         )}
-                      </td>
+                      </div>
 
-                      <td data-label="Status" className="whitespace-nowrap">
-                        <StatusBadge status={displayStatus} />
-                      </td>
-
-                      <td
-                        data-label="Action"
-                        className="col-action whitespace-nowrap"
-                      >
-                        <div className="intern-acc-action-wrap">
-                          {editable ? (
-                            <button
-                              type="button"
-                              onClick={() => openEditDialog(row)}
-                              className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
-                            >
-                              <EditIcon className="size-3.5" />
-                              <span>Edit</span>
-                              <span className="visually-hidden">
-                                {' '}
-                                {datePrimary}
-                              </span>
-                            </button>
-                          ) : (
-                            <span
-                              title={
-                                row.status === 'approved'
-                                  ? 'Approved entry is locked.'
-                                  : 'Submitted entry is locked while awaiting supervisor review.'
-                              }
-                              className="inline-flex min-h-8 items-center gap-1 rounded-[5px] border border-rule/80 bg-surface-subtle px-2.5 text-xs font-medium text-ink-muted"
-                            >
-                              <LockIcon className="size-3" />
-                              <span>Locked</span>
-                            </span>
-                          )}
-                          {deletable ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDeleteDraftError('')
-                                setDeleteTarget(row)
-                              }}
-                              className="inline-flex min-h-8 items-center justify-center gap-1 whitespace-nowrap rounded-[5px] border border-error-border/45 bg-surface px-2.5 text-xs font-medium text-error hover:bg-error-tint"
-                            >
-                              <TrashIcon className="size-3.5" />
-                              <span>Delete</span>
-                              <span className="visually-hidden">
-                                {' '}
-                                {datePrimary}
-                              </span>
-                            </button>
-                          ) : null}
+                      <div className="flex items-center gap-3">
+                        {deletable ? (
                           <button
                             type="button"
-                            onClick={requestOpenWeeklyDocument}
-                            className="inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-[5px] border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                            onClick={() => {
+                              setDeleteDraftError('')
+                              setDeleteTarget(row)
+                            }}
+                            className="inline-flex min-h-9 items-center font-medium text-error hover:underline"
                           >
-                            <span>Document</span>
+                            Delete
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+                        ) : null}
+                        {editable ? (
+                          <button
+                            type="button"
+                            onClick={() => openEditDialog(row)}
+                            className="inline-flex min-h-9 items-center gap-1 font-semibold text-accent hover:text-accent-hover"
+                          >
+                            <EditIcon className="size-3.5" />
+                            <span>{needsRevision ? 'Revise' : 'Edit'}</span>
+                          </button>
+                        ) : (
+                          <span className="inline-flex min-h-9 items-center gap-1 text-ink-muted">
+                            <LockIcon className="size-3.5" />
+                            <span>Locked</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            {/* Desktop Daily Accomplishments Table (>= md) */}
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="accomplishments-list-heading"
+              className="intern-card table-wrapper hidden overflow-hidden md:block"
+            >
+              <table className="submission-table is-compact intern-accomplishments-table">
+                <caption className="visually-hidden">
+                  Daily accomplishments for the reporting week {weekRangeLabel}
+                </caption>
+                <colgroup>
+                  <col className="intern-acc-col-date" />
+                  <col className="intern-acc-col-activity" />
+                  <col className="intern-acc-col-output" />
+                  <col className="intern-acc-col-attachment" />
+                  <col className="intern-acc-col-status" />
+                  <col className="intern-acc-col-action" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Activity / Task Performed</th>
+                    <th scope="col">Output / Result</th>
+                    <th scope="col">Attachment</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" className="col-action">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((row) => {
+                    const editable = isEditableAccomplishment(row)
+                    const deletable = isDeletableAccomplishment(row)
+                    const displayStatus = getAccomplishmentDisplayStatus(row)
+                    const signedUrl = signedUrlsById[row.id]
+                    const activitySummary =
+                      row.description?.trim() || row.title?.trim() || '—'
+                    const outputText = row.output_result?.trim() || ''
+                    const datePrimary = row.entry_date
+                      ? formatWeekdayCalendarDate(row.entry_date)
+                      : 'Legacy entry'
+
+                    return (
+                      <tr key={row.id}>
+                        <th
+                          scope="row"
+                          className="intern-acc-date-cell font-normal"
+                        >
+                          {row.entry_date ? (
+                            <span className="text-sm font-medium tabular-nums text-ink">
+                              {datePrimary}
+                            </span>
+                          ) : (
+                            <div>
+                              <p className="text-sm font-medium text-ink">
+                                Legacy entry
+                              </p>
+                              <p className="mt-0.5 text-xs italic text-ink-muted">
+                                Daily date not recorded
+                              </p>
+                            </div>
+                          )}
+                        </th>
+
+                        <td data-label="Activity / Task Performed">
+                          <div className="min-w-0">
+                            <p className="line-clamp-3 text-sm leading-[1.5] text-ink break-words">
+                              {activitySummary}
+                            </p>
+                            {hasReviewerFeedbackStatus(row.status) ? (
+                              <ReturnedRemarks
+                                remarks={row.reviewer_remarks}
+                                status={row.status}
+                              />
+                            ) : null}
+                          </div>
+                        </td>
+
+                        <td data-label="Output / Result">
+                          {outputText ? (
+                            <p className="line-clamp-3 text-sm leading-[1.5] text-ink-muted break-words">
+                              {outputText}
+                            </p>
+                          ) : (
+                            <span className="text-xs italic text-ink-muted">
+                              Not provided
+                            </span>
+                          )}
+                        </td>
+
+                        <td data-label="Attachment">
+                          {row.attachment_url ? (
+                            <div className="flex min-w-0 flex-col items-start gap-1">
+                              <button
+                                type="button"
+                                disabled={openingId === row.id}
+                                onClick={() => handleOpenAttachment(row)}
+                                className="inline-flex max-w-full min-h-8 items-center gap-1.5 rounded-lg border border-rule bg-surface-subtle px-2.5 text-xs font-medium text-accent hover:border-accent/45 hover:bg-accent-tint/50 disabled:opacity-60"
+                              >
+                                <PaperclipIcon className="size-3.5 shrink-0" />
+                                {openingId === row.id ? (
+                                  <span>Opening…</span>
+                                ) : (
+                                  <FileNameLabel
+                                    objectPath={row.attachment_url}
+                                    className="text-xs font-medium text-accent"
+                                  />
+                                )}
+                              </button>
+                              {signedUrl ? (
+                                <a
+                                  href={signedUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[11px] font-medium text-ink-muted underline underline-offset-2 hover:text-accent"
+                                >
+                                  Direct link
+                                </a>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-ink-muted">None</span>
+                          )}
+                        </td>
+
+                        <td data-label="Status" className="whitespace-nowrap">
+                          <StatusBadge status={displayStatus} />
+                        </td>
+
+                        <td
+                          data-label="Action"
+                          className="col-action whitespace-nowrap"
+                        >
+                          <div className="intern-acc-action-wrap">
+                            {editable ? (
+                              <button
+                                type="button"
+                                onClick={() => openEditDialog(row)}
+                                className="inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                              >
+                                <EditIcon className="size-3.5" />
+                                <span>Edit</span>
+                                <span className="visually-hidden">
+                                  {' '}
+                                  {datePrimary}
+                                </span>
+                              </button>
+                            ) : (
+                              <span
+                                title={
+                                  row.status === 'approved'
+                                    ? 'Approved entry is locked.'
+                                    : 'Submitted entry is locked while awaiting supervisor review.'
+                                }
+                                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-rule/80 bg-surface-subtle px-2.5 text-xs font-medium text-ink-muted"
+                              >
+                                <LockIcon className="size-3" />
+                                <span>Locked</span>
+                              </span>
+                            )}
+                            {deletable ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeleteDraftError('')
+                                  setDeleteTarget(row)
+                                }}
+                                className="inline-flex min-h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-error-border/55 bg-surface px-2.5 text-xs font-medium text-error hover:bg-error-tint"
+                              >
+                                <TrashIcon className="size-3.5" />
+                                <span>Delete</span>
+                                <span className="visually-hidden">
+                                  {' '}
+                                  {datePrimary}
+                                </span>
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={requestOpenWeeklyDocument}
+                              className="inline-flex min-h-8 items-center justify-center whitespace-nowrap rounded-lg border border-rule bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+                            >
+                              <span>Document</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
       {/* Weekly Reflection Section — entered once per reporting week */}
       <section
         aria-labelledby="weekly-reflection-heading"
-        className="overflow-hidden rounded-[6px] border border-rule bg-surface"
+        className="rounded-xl border border-rule bg-surface-subtle overflow-hidden"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-4 py-3.5 sm:px-5">
           <div>
             <h2
               id="weekly-reflection-heading"
               className="text-sm font-semibold text-ink"
             >
-              Weekly Reflection — {weekRangeLabel}
+              Weekly reflection
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Completed once per reporting week and included on your Weekly
+              Recorded once for {weekRangeLabel} and included on your Weekly
               Accomplishment Report.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-xs font-medium">
             {isWeekReflectionLocked ? (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-xs font-medium ${
-                  weeklyStatus.isApproved
-                    ? 'border-success-border/45 bg-success-tint text-success'
-                    : 'border-accent/35 bg-accent-tint text-accent'
+                className={`inline-flex items-center gap-1.5 ${
+                  weeklyStatus.isApproved ? 'text-success' : 'text-accent'
                 }`}
               >
-                <LockIcon className="size-3" />
+                <LockIcon className="size-3.5" />
                 <span>
                   {weeklyStatus.isApproved
                     ? 'Locked · Approved'
@@ -1517,7 +1611,7 @@ export function AccomplishmentsPage() {
                 </span>
               </span>
             ) : hasUnsavedReflectionChanges ? (
-              <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-accent/45 bg-accent-tint px-2.5 py-1 text-xs font-medium text-accent">
+              <span className="inline-flex items-center gap-1.5 text-accent">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-accent-solid"
@@ -1525,19 +1619,20 @@ export function AccomplishmentsPage() {
                 <span>Unsaved changes</span>
               </span>
             ) : hasSavedReflectionContent ? (
-              <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-success-border/40 bg-success-tint px-2.5 py-1 text-xs font-medium text-success">
+              <span className="inline-flex items-center gap-1 text-success">
                 <CheckIcon className="size-3.5" />
                 <span>Saved</span>
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-[5px] border border-rule bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted">
-                Not yet saved
-              </span>
+              <span className="text-ink-muted">Not yet saved</span>
             )}
           </div>
         </div>
 
-        <form onSubmit={handleSaveWeeklyReflection} className="space-y-4 p-5">
+        <form
+          onSubmit={handleSaveWeeklyReflection}
+          className="space-y-4 p-4 sm:p-5"
+        >
           <div
             className={reflectionSuccess || reflectionError ? 'space-y-2' : ''}
           >
@@ -1549,12 +1644,12 @@ export function AccomplishmentsPage() {
             <FormField
               id="weekly-reflection-skills"
               name="skills_acquired"
-              label="Skills Acquired"
+              label="Skills acquired"
               multiline
               rows={2}
-              inputClassName="auto-grow-textarea"
+              inputClassName="auto-grow-textarea rounded-[10px]"
               disabled={loadingList || isWeekReflectionLocked}
-              placeholder="e.g. Network switch VLAN setup, database querying, or client communication skills developed this week."
+              placeholder="e.g. Network switch VLAN setup, database querying, or client communication."
               value={activeSkills}
               onChange={(event) =>
                 updateReflectionField('skills', event.target.value)
@@ -1564,12 +1659,12 @@ export function AccomplishmentsPage() {
             <FormField
               id="weekly-reflection-challenges"
               name="challenges_encountered"
-              label="Challenges Encountered"
+              label="Challenges encountered"
               multiline
               rows={2}
-              inputClassName="auto-grow-textarea"
+              inputClassName="auto-grow-textarea rounded-[10px]"
               disabled={loadingList || isWeekReflectionLocked}
-              placeholder="e.g. Unlabeled hardware ports, tight turnaround on tickets, or unfamiliar tools encountered."
+              placeholder="e.g. Unlabeled hardware ports, tight turnaround, or unfamiliar tools."
               value={activeChallenges}
               onChange={(event) =>
                 updateReflectionField('challenges', event.target.value)
@@ -1580,36 +1675,39 @@ export function AccomplishmentsPage() {
           <FormField
             id="weekly-reflection-lessons"
             name="lessons_learned"
-            label="Lessons Learned / Next Steps"
+            label="Lessons learned / Next steps"
             multiline
             rows={2}
-            inputClassName="auto-grow-textarea"
+            inputClassName="auto-grow-textarea rounded-[10px]"
             disabled={loadingList || isWeekReflectionLocked}
-            placeholder="e.g. Key takeaways from this week's work and what you plan to focus on next week."
+            placeholder="Key takeaways from this week and what you plan to focus on next."
             value={activeLessons}
             onChange={(event) =>
               updateReflectionField('lessons', event.target.value)
             }
           />
 
-          {!isWeekReflectionLocked ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3.5">
-              <p className="text-xs text-ink-muted">
-                {hasUnsavedReflectionChanges
-                  ? 'You have unsaved reflection edits for this reporting week.'
-                  : hasSavedReflectionContent
-                    ? 'All reflection changes for this week are saved.'
-                    : 'Enter your reflection once for the entire Monday–Saturday week.'}
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-rule pt-3.5">
+            <button
+              type="button"
+              disabled={!hasWeeklyDocumentData && !hasUnsavedReflectionChanges}
+              onClick={requestOpenWeeklyDocument}
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-input-border bg-surface px-3.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-55"
+            >
+              <DocumentIcon className="size-3.5 text-ink-muted" />
+              <span>Preview PDF</span>
+            </button>
+
+            {!isWeekReflectionLocked ? (
               <div className="flex flex-wrap items-center gap-2">
                 {hasUnsavedReflectionChanges ? (
                   <button
                     type="button"
                     disabled={savingReflection}
                     onClick={discardReflectionDraft}
-                    className="inline-flex min-h-9 items-center justify-center rounded-[5px] border border-rule bg-surface px-3.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+                    className="inline-flex min-h-9 items-center justify-center rounded-lg border border-input-border bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
                   >
-                    Discard changes
+                    Discard
                   </button>
                 ) : null}
                 <button
@@ -1619,15 +1717,13 @@ export function AccomplishmentsPage() {
                     savingReflection ||
                     !hasUnsavedReflectionChanges
                   }
-                  className="inline-flex min-h-9 items-center justify-center rounded-[5px] bg-accent-solid px-4 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-55"
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-accent-solid px-4 text-xs font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-55"
                 >
-                  {savingReflection
-                    ? 'Saving reflection…'
-                    : 'Save weekly reflection'}
+                  {savingReflection ? 'Saving…' : 'Save reflection'}
                 </button>
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </form>
       </section>
 

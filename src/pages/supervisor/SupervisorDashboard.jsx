@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertMessage } from '../../components/AlertMessage'
-import { ChevronRightIcon, NavIcon, PlusIcon } from '../../components/Icons'
+import { ChevronRightIcon, PlusIcon } from '../../components/Icons'
 import { useAuth } from '../../context/useAuth'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { useSupervisorData } from '../../lib/useSupervisorData'
@@ -47,54 +47,52 @@ export function SupervisorDashboard() {
   )
 
   const supervisorName = profile?.full_name?.trim() || 'Supervisor'
+  const draftCount = dailyActivityUpdates.length
 
   const quickLinks = [
     {
-      to: '/supervisor/interns',
-      icon: 'interns',
-      title: 'My Interns',
-      countLabel: `${interns.length} ${interns.length === 1 ? 'intern' : 'interns'}`,
-      highlightCount: false,
-      description:
-        'Check assigned interns, break-adjusted approved hours, and required internship progress.',
-      actionLabel: 'Open roster',
-    },
-    {
       to: '/supervisor/reviews',
-      icon: 'tasks',
       title: 'Pending Reviews',
       countLabel: `${pendingCounts.all} pending`,
       highlightCount: pendingCounts.all > 0,
       description:
-        'Approve, return, or reject submitted attendance logs, weekly accomplishments, and tasks.',
+        'Approve, return, or reject submitted attendance logs, weekly reports, and tasks.',
       actionLabel: 'Open review queue',
     },
     {
+      to: '/supervisor/interns',
+      title: 'My Interns',
+      countLabel: `${interns.length} ${interns.length === 1 ? 'intern' : 'interns'}`,
+      highlightCount: false,
+      description:
+        'Inspect assigned interns, break-adjusted approved hours, and required internship progress.',
+      actionLabel: 'Open roster',
+    },
+    {
       to: '/supervisor/history',
-      icon: 'history',
       title: 'Review History',
       countLabel: `${recentReviews.length} recent`,
       highlightCount: false,
       description:
-        'View your latest 10 reviewed submissions, decisions, and feedback remarks.',
+        'Audit your latest reviewed submissions, decisions, and feedback remarks.',
       actionLabel: 'Open history',
     },
   ]
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="max-w-5xl space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1
             id="main-content"
             tabIndex={-1}
-            className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+            className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
           >
             Welcome back, {supervisorName}
           </h1>
-          <p className="mt-1.5 max-w-[62ch] text-sm leading-[1.55] text-ink-muted">
-            Monitor assigned interns, review pending submissions, and assign
-            internship tasks.
+          <p className="mt-1 max-w-[60ch] text-sm leading-[1.55] text-ink-muted">
+            Monitor assigned interns, review formal submissions, and track daily
+            activity updates.
           </p>
         </div>
 
@@ -104,10 +102,10 @@ export function SupervisorDashboard() {
             setPageSuccess('')
             setAssignDialogOpen(true)
           }}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-[5px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
+          className="hidden min-h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-accent-solid px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-solid-hover md:inline-flex"
         >
           <PlusIcon className="size-4" />
-          <span>Assign a task</span>
+          <span>Assign task</span>
         </button>
       </header>
 
@@ -121,7 +119,7 @@ export function SupervisorDashboard() {
             <button
               type="button"
               onClick={reload}
-              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Retry
             </button>
@@ -130,7 +128,7 @@ export function SupervisorDashboard() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-[6px] border border-rule bg-surface px-5 py-14 text-sm text-ink-muted">
+        <div className="intern-card flex items-center gap-3 px-5 py-14 text-sm text-ink-muted">
           <progress
             aria-label="Loading supervisor dashboard"
             className="loading-spinner"
@@ -144,90 +142,198 @@ export function SupervisorDashboard() {
             submittedWeeklyReports={submittedWeeklyReports}
           />
 
-          <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-            <dl className="grid grid-cols-2 divide-y divide-rule sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
-              <div className="px-5 py-4 max-lg:border-e max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Assigned interns
-                </dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
-                  {interns.length}
-                </dd>
+          {/* Mobile Summary + Direct Actions + Hairline Overview (< md) */}
+          <div className="space-y-5 md:hidden">
+            <section
+              aria-label="Pending review summary"
+              className="rounded-[12px] border border-rule bg-surface-subtle p-4 space-y-3"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-ink-muted">
+                  Awaiting formal review
+                </span>
+                <Link
+                  to="/supervisor/reviews"
+                  className="text-xs font-medium text-accent hover:text-accent-hover"
+                >
+                  Open queue →
+                </Link>
               </div>
-              <div className="px-5 py-4 sm:max-lg:border-e sm:max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Pending reviews
-                </dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-semibold tracking-tight tabular-nums text-ink">
                   {pendingCounts.all}
-                </dd>
+                </span>
+                <span className="text-xs text-ink-muted">
+                  pending{' '}
+                  {pendingCounts.all === 1 ? 'submission' : 'submissions'}
+                </span>
               </div>
-              <div className="px-5 py-4 max-sm:border-e max-sm:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Pending attendance
-                </dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
-                  {pendingCounts.attendance}
-                </dd>
-              </div>
-              <div className="px-5 py-4 sm:max-lg:border-e sm:max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Pending accomplishments
-                </dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
-                  {pendingCounts.accomplishments}
-                </dd>
-              </div>
-              <div className="col-span-2 px-5 py-4 sm:col-span-1">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Pending tasks
-                </dt>
-                <dd className="mt-1 text-lg font-semibold tabular-nums text-ink">
-                  {pendingCounts.tasks}
-                </dd>
-              </div>
-            </dl>
-          </section>
+              <dl className="grid grid-cols-3 gap-2 border-t border-rule pt-3">
+                <div>
+                  <dt className="text-xs text-ink-muted">Attendance</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+                    {pendingCounts.attendance}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-ink-muted">Weekly logs</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+                    {pendingCounts.accomplishments}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-ink-muted">Tasks</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
+                    {pendingCounts.tasks}
+                  </dd>
+                </div>
+              </dl>
+            </section>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {quickLinks.map((card) => (
+            <div className="grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2">
               <Link
-                key={card.to}
-                to={card.to}
-                className="group block rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                to="/supervisor/reviews"
+                className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover"
               >
-                <article className="grid h-full grid-rows-[auto_1fr_auto] gap-3 rounded-[6px] border border-rule bg-surface p-5 transition-colors group-hover:border-accent/55 group-hover:bg-surface-subtle/60">
-                  <header className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface-subtle text-ink-muted transition-colors group-hover:border-accent/35 group-hover:text-accent">
-                        <NavIcon name={card.icon} className="size-4" />
-                      </span>
+                Review queue ({pendingCounts.all})
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setPageSuccess('')
+                  setAssignDialogOpen(true)
+                }}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-input-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+              >
+                <PlusIcon className="size-4" />
+                <span>Assign task</span>
+              </button>
+            </div>
+
+            <section aria-label="Workspace overview" className="space-y-2">
+              <h2 className="text-sm font-semibold text-ink">
+                Workspace overview
+              </h2>
+              <div className="divide-y divide-rule border-y border-rule">
+                <Link
+                  to="/supervisor/interns"
+                  className="flex min-h-12 items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink">My Interns</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {interns.length}{' '}
+                      {interns.length === 1 ? 'intern' : 'interns'} assigned ·
+                      Track approved hours
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent">
+                    <span>View</span>
+                    <ChevronRightIcon className="size-3.5" />
+                  </span>
+                </Link>
+                <Link
+                  to="/supervisor/history"
+                  className="flex min-h-12 items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink">
+                      Review History
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {recentReviews.length} recent{' '}
+                      {recentReviews.length === 1 ? 'decision' : 'decisions'} &amp;
+                      remarks
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent">
+                    <span>View</span>
+                    <ChevronRightIcon className="size-3.5" />
+                  </span>
+                </Link>
+              </div>
+            </section>
+          </div>
+
+          {/* Laptop / Desktop Metrics Strip & Calm Navigation Cards (md+) */}
+          <div className="hidden space-y-6 md:block">
+            <section
+              aria-label="Supervisor workload metrics"
+              className="intern-card overflow-hidden"
+            >
+              <dl className="grid grid-cols-5 divide-x divide-rule">
+                <div className="px-5 py-4">
+                  <dt className="text-xs text-ink-muted">Assigned interns</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                    {interns.length}
+                  </dd>
+                </div>
+                <div className="px-5 py-4">
+                  <dt className="text-xs text-ink-muted">Pending reviews</dt>
+                  <dd
+                    className={`mt-1 text-xl font-semibold tabular-nums ${
+                      pendingCounts.all > 0 ? 'text-accent' : 'text-ink'
+                    }`}
+                  >
+                    {pendingCounts.all}
+                  </dd>
+                </div>
+                <div className="px-5 py-4">
+                  <dt className="text-xs text-ink-muted">Attendance queue</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                    {pendingCounts.attendance}
+                  </dd>
+                </div>
+                <div className="px-5 py-4">
+                  <dt className="text-xs text-ink-muted">Weekly reports</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                    {pendingCounts.accomplishments}
+                  </dd>
+                </div>
+                <div className="px-5 py-4">
+                  <dt className="text-xs text-ink-muted">Saved daily drafts</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums text-ink">
+                    {draftCount}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <div className="grid grid-cols-3 gap-4">
+              {quickLinks.map((card) => (
+                <Link
+                  key={card.to}
+                  to={card.to}
+                  className="group block rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <article className="intern-card grid h-full grid-rows-[auto_1fr_auto] gap-3 p-5 transition-colors group-hover:border-accent/45 group-hover:bg-surface-subtle/50">
+                    <header className="flex items-center justify-between gap-2">
                       <h2 className="text-sm font-semibold text-ink">
                         {card.title}
                       </h2>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center rounded-[5px] border px-2 py-0.5 text-xs font-medium tabular-nums ${
-                        card.highlightCount
-                          ? 'border-accent/40 bg-accent-tint text-accent'
-                          : 'border-rule bg-surface-subtle text-ink-muted'
-                      }`}
-                    >
-                      {card.countLabel}
-                    </span>
-                  </header>
+                      <span
+                        className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${
+                          card.highlightCount
+                            ? 'bg-accent-tint text-accent'
+                            : 'text-ink-muted'
+                        }`}
+                      >
+                        {card.countLabel}
+                      </span>
+                    </header>
 
-                  <p className="text-xs leading-[1.6] text-ink-muted">
-                    {card.description}
-                  </p>
+                    <p className="text-xs leading-[1.6] text-ink-muted">
+                      {card.description}
+                    </p>
 
-                  <footer className="flex items-center justify-between border-t border-rule/80 pt-3 text-xs font-medium text-accent group-hover:text-accent-hover">
-                    <span>{card.actionLabel}</span>
-                    <ChevronRightIcon className="size-3.5" />
-                  </footer>
-                </article>
-              </Link>
-            ))}
+                    <footer className="flex items-center justify-between pt-1 text-xs font-medium text-accent group-hover:text-accent-hover">
+                      <span>{card.actionLabel}</span>
+                      <ChevronRightIcon className="size-3.5" />
+                    </footer>
+                  </article>
+                </Link>
+              ))}
+            </div>
           </div>
 
           <InternDailyActivityUpdatesPanel

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertMessage } from '../../components/AlertMessage'
 import { FormField } from '../../components/FormField'
-import { EditIcon } from '../../components/Icons'
+import { EditIcon, LogoutIcon } from '../../components/Icons'
 import { SubmissionDialog } from '../../components/SubmissionDialog'
 import { useAuth } from '../../context/useAuth'
 import {
   DEFAULT_BREAK_MINUTES,
   computeElapsedMinutes,
   formatDecimalHours,
-  formatDurationMinutes,
 } from '../../lib/attendanceUtils'
 import { getRequiredInternshipHours } from '../../lib/internDashboardUtils'
+import { getUserInitials } from '../../lib/roleRoutes'
 import {
   formatInternshipPeriod,
   formatInternshipTypeLabel,
@@ -149,7 +149,7 @@ function EditNameForm({ internId, currentName, onClose, onSaved }) {
 export function InternProfilePage() {
   useDocumentTitle('Profile')
 
-  const { user, profile, refreshProfile } = useAuth()
+  const { user, profile, refreshProfile, logout } = useAuth()
   const internId = profile?.id
   const supervisorId = profile?.supervisor_id ?? null
 
@@ -162,6 +162,7 @@ export function InternProfilePage() {
   const [dataState, setDataState] = useState(EMPTY_PROFILE_DATA)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [nameSuccess, setNameSuccess] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
 
   // Change password form state
   const [newPassword, setNewPassword] = useState('')
@@ -402,18 +403,29 @@ export function InternProfilePage() {
 
   const supervisorRecord = hasLoaded ? dataState.supervisor : null
   const supervisorDisplayName = supervisorRecord?.full_name?.trim() || ''
+  const displayFullName = profile?.full_name?.trim() || 'Intern'
+  const initials = getUserInitials(displayFullName)
+  const supervisorInitials = getUserInitials(supervisorDisplayName)
+  const internshipTypeLabel = formatInternshipTypeLabel(
+    profile?.internship_type,
+  )
+
+  async function handleLogout() {
+    setLoggingOut(true)
+    try {
+      await logout()
+    } finally {
+      setLoggingOut(false)
+    }
+  }
 
   const profileRows = [
-    { label: 'Full name', value: profile?.full_name?.trim() || '—' },
-    { label: 'Email address', value: user?.email || '—' },
-    { label: 'Role', value: 'Intern' },
-    { label: 'Student ID', value: profile?.student_id_no?.trim() || '—' },
     { label: 'School', value: profile?.school_name?.trim() || '—' },
-    { label: 'Course / Program', value: profile?.course?.trim() || '—' },
-    { label: 'Year level', value: profile?.year_level?.trim() || '—' },
     {
-      label: 'Internship type',
-      value: formatInternshipTypeLabel(profile?.internship_type) || '—',
+      label: 'Course / Program',
+      value: [profile?.course?.trim(), profile?.year_level?.trim()]
+        .filter(Boolean)
+        .join(' · ') || '—',
     },
     {
       label: 'Host Organization / Institution',
@@ -435,20 +447,22 @@ export function InternProfilePage() {
     { label: 'Required internship hours', value: `${requiredHours} hrs` },
   ]
 
+  const identityMeta = [
+    'Intern',
+    profile?.student_id_no?.trim() ? `ID ${profile.student_id_no.trim()}` : '',
+    profile?.year_level?.trim(),
+  ].filter(Boolean)
+
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       <header>
         <h1
           id="main-content"
           tabIndex={-1}
-          className="ledger-title text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
+          className="ledger-title text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink outline-none"
         >
           Profile
         </h1>
-        <p className="mt-1.5 max-w-[64ch] text-sm leading-[1.55] text-ink-muted">
-          Review your internship placement details, assigned supervisor,
-          progress summary, and account credentials.
-        </p>
       </header>
 
       <div className={nameSuccess || loadError ? 'space-y-3' : ''}>
@@ -464,7 +478,7 @@ export function InternProfilePage() {
             <button
               type="button"
               onClick={() => setReloadCounter((count) => count + 1)}
-              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-[10px] border border-input-border bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
               Retry
             </button>
@@ -472,57 +486,81 @@ export function InternProfilePage() {
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-surface-subtle px-5 py-3.5">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">My profile</h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Internship placement and enrollment details
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setNameSuccess('')
-                setEditDialogOpen(true)
-              }}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-[5px] border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
-            >
-              <EditIcon className="size-3.5" />
-              <span>Edit name</span>
-            </button>
+      {/* Minimal Identity Header (no gradient card bloat) */}
+      <section
+        aria-label="Intern identity"
+        className="flex items-center gap-3.5 md:rounded-2xl md:border md:border-rule md:bg-surface md:p-5"
+      >
+        <span
+          aria-hidden="true"
+          className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-accent/25 bg-accent-tint text-sm font-semibold text-accent"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-semibold leading-snug text-ink break-words sm:text-lg">
+            {displayFullName}
+          </h2>
+          <p className="mt-0.5 truncate text-xs text-ink-muted sm:text-sm">
+            {user?.email || '—'}
+          </p>
+          <p className="mt-0.5 text-xs font-medium tabular-nums text-ink-muted">
+            {identityMeta.join(' · ')}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setNameSuccess('')
+            setEditDialogOpen(true)
+          }}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1 px-2 text-xs font-semibold text-accent hover:text-accent-hover"
+        >
+          <EditIcon className="size-3.5" />
+          <span>Edit</span>
+        </button>
+      </section>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        {/* Placement Hairline Key-Value List */}
+        <section className="md:rounded-2xl md:border md:border-rule md:bg-surface md:p-5">
+          <div className="flex items-baseline justify-between gap-2 pb-2.5">
+            <h2 className="text-sm font-semibold text-ink">Placement</h2>
+            {internshipTypeLabel ? (
+              <span className="text-xs font-medium text-accent">
+                {internshipTypeLabel}
+              </span>
+            ) : null}
           </div>
 
-          <dl className="divide-y divide-rule">
+          <dl className="divide-y divide-rule border-y border-rule">
             {profileRows.map((item) => (
               <div
                 key={item.label}
-                className="grid grid-cols-1 gap-1 px-5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-baseline sm:gap-4"
+                className="flex flex-col gap-0.5 py-2.5 text-xs min-[360px]:flex-row min-[360px]:items-baseline min-[360px]:justify-between min-[360px]:gap-4 sm:text-sm"
               >
-                <dt className="text-xs font-medium text-ink-muted">
-                  {item.label}
-                </dt>
-                <dd className="text-sm font-medium text-ink break-words tabular-nums">
+                <dt className="shrink-0 text-ink-muted">{item.label}</dt>
+                <dd className="font-medium text-ink break-words tabular-nums min-[360px]:text-end">
                   {item.value}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <p className="border-t border-rule bg-surface-subtle px-5 py-3 text-xs leading-[1.5] text-ink-muted">
-            These details are set by the SIP Coordinator. Contact your
-            coordinator if something needs to be corrected.
+          <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+            Managed by your SIP Coordinator for official accomplishment reports.
           </p>
         </section>
 
         <div className="space-y-6">
-          <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">My supervisor</h2>
-            </div>
+          {/* Assigned Supervisor */}
+          <section className="space-y-2.5">
+            <h2 className="text-sm font-semibold text-ink">
+              Assigned supervisor
+            </h2>
 
-            <div className="px-5 py-4">
+            <div className="rounded-xl border border-rule bg-surface-subtle p-4">
               {loading ? (
                 <div className="flex items-center gap-2.5 text-xs text-ink-muted">
                   <progress
@@ -532,36 +570,43 @@ export function InternProfilePage() {
                   <span>Loading supervisor…</span>
                 </div>
               ) : supervisorDisplayName ? (
-                <dl className="space-y-3">
-                  <div>
-                    <dt className="text-xs font-medium text-ink-muted">
-                      Supervisor name
-                    </dt>
-                    <dd className="mt-0.5 text-sm font-semibold text-ink">
-                      {supervisorDisplayName}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-ink-muted">
-                      Host Organization / Institution
-                    </dt>
-                    <dd className="mt-0.5 text-sm text-ink-muted">
-                      {supervisorRecord?.company_name?.trim() || '—'}
-                    </dd>
-                  </div>
-                  {supervisorRecord?.department_office?.trim() ? (
-                    <div>
-                      <dt className="text-xs font-medium text-ink-muted">
-                        Office / Department
-                      </dt>
-                      <dd className="mt-0.5 text-sm text-ink-muted">
-                        {supervisorRecord.department_office.trim()}
-                      </dd>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-rule bg-surface text-xs font-semibold text-ink"
+                      >
+                        {supervisorInitials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {supervisorDisplayName}
+                        </p>
+                        <p className="truncate text-xs text-ink-muted">
+                          {supervisorRecord?.department_office?.trim() ||
+                            supervisorRecord?.company_name?.trim() ||
+                            'Host Supervisor'}
+                        </p>
+                      </div>
                     </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-success">
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full bg-success-border"
+                      />
+                      <span>Active</span>
+                    </span>
+                  </div>
+
+                  {supervisorRecord?.company_name?.trim() ? (
+                    <p className="border-t border-rule pt-2.5 text-xs text-ink-muted">
+                      {supervisorRecord.company_name.trim()}
+                    </p>
                   ) : null}
-                </dl>
+                </div>
               ) : (
-                <p className="text-sm leading-[1.55] text-ink-muted">
+                <p className="text-xs leading-relaxed text-ink-muted">
                   {supervisorId
                     ? 'Not yet assigned'
                     : 'You have not been assigned a supervisor yet.'}
@@ -570,122 +615,142 @@ export function InternProfilePage() {
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-            <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-ink">
-                Change password
-              </h2>
-              <p className="mt-0.5 text-xs leading-[1.45] text-ink-muted">
-                If you are still using the temporary password from the SIP
-                Coordinator, change it here.
+          {/* Account & Password */}
+          <section className="space-y-3 md:rounded-2xl md:border md:border-rule md:bg-surface md:p-5">
+            <div>
+              <h2 className="text-sm font-semibold text-ink">Account</h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Change your password or sign out on this device.
               </p>
             </div>
 
-            <div className="px-5 py-4">
-              <div className={passwordSuccess || passwordError ? 'mb-4 space-y-2' : ''}>
-                <AlertMessage message={passwordSuccess} variant="success" />
-                <AlertMessage message={passwordError} variant="error" />
-              </div>
+            <div className={passwordSuccess || passwordError ? 'space-y-2' : ''}>
+              <AlertMessage message={passwordSuccess} variant="success" />
+              <AlertMessage message={passwordError} variant="error" />
+            </div>
 
-              <form
-                ref={passwordFormRef}
-                aria-label="Change password"
-                onSubmit={handlePasswordSubmit}
-                noValidate
-                className="space-y-4"
+            <form
+              ref={passwordFormRef}
+              aria-label="Change password"
+              onSubmit={handlePasswordSubmit}
+              noValidate
+              className="space-y-3.5"
+            >
+              <FormField
+                inputRef={newPasswordRef}
+                id="profile-new-password"
+                name="new_password"
+                label="New password"
+                type={showNewPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                placeholder="Minimum 8 characters"
+                hint="At least 8 characters."
+                validationMessage="Enter a new password of at least 8 characters."
+                inputClassName="rounded-[10px]"
+                value={newPassword}
+                onChange={(event) => {
+                  setNewPassword(event.target.value)
+                  setFieldInvalidFallback(newPasswordRef.current, false)
+                  if (passwordError) setPasswordError('')
+                }}
+                trailingAction={
+                  <button
+                    type="button"
+                    aria-pressed={showNewPassword}
+                    aria-label={
+                      showNewPassword
+                        ? 'Hide new password'
+                        : 'Show new password'
+                    }
+                    onClick={() => setShowNewPassword((prev) => !prev)}
+                    className="inline-flex min-h-8 items-center rounded-lg px-2 text-xs font-medium text-ink-muted hover:text-ink"
+                  >
+                    {showNewPassword ? 'Hide' : 'Show'}
+                  </button>
+                }
+              />
+
+              <FormField
+                inputRef={confirmPasswordRef}
+                id="profile-confirm-password"
+                name="confirm_password"
+                label="Confirm new password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                placeholder="Re-enter new password"
+                validationMessage="Confirm your new password."
+                inputClassName="rounded-[10px]"
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value)
+                  setFieldInvalidFallback(confirmPasswordRef.current, false)
+                  if (passwordError) setPasswordError('')
+                }}
+                trailingAction={
+                  <button
+                    type="button"
+                    aria-pressed={showConfirmPassword}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="inline-flex min-h-8 items-center rounded-lg px-2 text-xs font-medium text-ink-muted hover:text-ink"
+                  >
+                    {showConfirmPassword ? 'Hide' : 'Show'}
+                  </button>
+                }
+              />
+
+              <button
+                type="submit"
+                disabled={passwordSaving}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
               >
-                <FormField
-                  inputRef={newPasswordRef}
-                  id="profile-new-password"
-                  name="new_password"
-                  label="New password"
-                  type={showNewPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  required
-                  placeholder="Minimum 8 characters"
-                  hint="At least 8 characters."
-                  validationMessage="Enter a new password of at least 8 characters."
-                  value={newPassword}
-                  onChange={(event) => {
-                    setNewPassword(event.target.value)
-                    setFieldInvalidFallback(newPasswordRef.current, false)
-                    if (passwordError) setPasswordError('')
-                  }}
-                  trailingAction={
-                    <button
-                      type="button"
-                      aria-pressed={showNewPassword}
-                      aria-label={
-                        showNewPassword
-                          ? 'Hide new password'
-                          : 'Show new password'
-                      }
-                      onClick={() => setShowNewPassword((prev) => !prev)}
-                      className="inline-flex min-h-8 items-center rounded-[4px] px-2 text-xs font-medium text-ink-muted hover:text-ink"
-                    >
-                      {showNewPassword ? 'Hide' : 'Show'}
-                    </button>
-                  }
-                />
+                {passwordSaving ? 'Updating password…' : 'Update password'}
+              </button>
+            </form>
 
-                <FormField
-                  inputRef={confirmPasswordRef}
-                  id="profile-confirm-password"
-                  name="confirm_password"
-                  label="Confirm new password"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  required
-                  placeholder="Re-enter new password"
-                  validationMessage="Confirm your new password."
-                  value={confirmPassword}
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value)
-                    setFieldInvalidFallback(confirmPasswordRef.current, false)
-                    if (passwordError) setPasswordError('')
-                  }}
-                  trailingAction={
-                    <button
-                      type="button"
-                      aria-pressed={showConfirmPassword}
-                      aria-label={
-                        showConfirmPassword
-                          ? 'Hide confirm password'
-                          : 'Show confirm password'
-                      }
-                      onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      className="inline-flex min-h-8 items-center rounded-[4px] px-2 text-xs font-medium text-ink-muted hover:text-ink"
-                    >
-                      {showConfirmPassword ? 'Hide' : 'Show'}
-                    </button>
-                  }
-                />
-
-                <button
-                  type="submit"
-                  disabled={passwordSaving}
-                  className="inline-flex min-h-10 w-full items-center justify-center rounded-[5px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-65"
-                >
-                  {passwordSaving ? 'Updating password…' : 'Update password'}
-                </button>
-              </form>
+            <div className="border-t border-rule pt-3">
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={() => void handleLogout()}
+                className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-error hover:underline disabled:opacity-60"
+              >
+                <LogoutIcon className="size-4" />
+                <span>{loggingOut ? 'Signing out…' : 'Sign out'}</span>
+              </button>
             </div>
           </section>
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-[6px] border border-rule bg-surface">
-        <div className="border-b border-rule bg-surface-subtle px-5 py-3.5">
-          <h2 id="profile-progress-heading" className="text-sm font-semibold text-ink">
-            My progress
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            Approved internship hours and submission status summary
-          </p>
+      {/* OJT Progress Summary */}
+      <section className="rounded-xl border border-rule bg-surface-subtle p-4 sm:p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2
+              id="profile-progress-heading"
+              className="text-sm font-semibold text-ink"
+            >
+              Internship progress
+            </h2>
+            <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
+              {formatDecimalHours(progress.approvedAttendanceMinutes)} approved
+              of {requiredHours} hrs required
+            </p>
+          </div>
+          <span className="text-sm font-semibold tabular-nums text-accent">
+            {progress.progressPercent.toFixed(1)}%
+          </span>
         </div>
 
         {loading ? (
-          <div className="flex items-center gap-3 px-5 py-10 text-sm text-ink-muted">
+          <div className="mt-4 flex items-center gap-3 text-sm text-ink-muted">
             <progress
               aria-label="Loading internship progress"
               className="loading-spinner"
@@ -694,87 +759,50 @@ export function InternProfilePage() {
           </div>
         ) : (
           <>
-            <div className="border-b border-rule px-5 py-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-xs tabular-nums text-ink-muted">
-                  {formatDecimalHours(progress.approvedAttendanceMinutes)}{' '}
-                  approved of {requiredHours} hrs required
-                </p>
-                <span className="text-sm font-semibold tabular-nums text-ink">
-                  {progress.progressPercent.toFixed(1)}%
-                </span>
-              </div>
-              <div className="mt-3">
-                <progress
-                  value={progress.approvedAttendanceHours}
-                  max={requiredHours}
-                  aria-labelledby="profile-progress-heading"
-                  className={`internship-progress${progress.isGoalComplete ? ' is-complete' : ''}`}
-                />
-              </div>
+            <div className="mt-3">
+              <progress
+                value={progress.approvedAttendanceHours}
+                max={requiredHours}
+                aria-labelledby="profile-progress-heading"
+                className={`internship-progress${progress.isGoalComplete ? ' is-complete' : ''}`}
+              />
             </div>
 
-            <dl className="grid grid-cols-2 divide-y divide-rule sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
-              <div className="px-5 py-4 max-lg:border-e max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Approved hours
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-rule pt-4 sm:grid-cols-3 lg:grid-cols-6">
+              <div>
+                <dt className="text-xs text-ink-muted">Approved</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {formatDecimalHours(progress.approvedAttendanceMinutes)}
                 </dd>
-                <dd className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                  {formatDurationMinutes(progress.approvedAttendanceMinutes)}
-                </dd>
               </div>
-              <div className="px-5 py-4 sm:max-lg:border-e sm:max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Required hours
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+              <div>
+                <dt className="text-xs text-ink-muted">Required</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {requiredHours} hrs
                 </dd>
-                <dd className="mt-0.5 text-xs text-ink-muted">Program target</dd>
               </div>
-              <div className="px-5 py-4 max-sm:border-e max-sm:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Remaining hours
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+              <div>
+                <dt className="text-xs text-ink-muted">Remaining</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {formatDecimalHours(progress.remainingMinutes)}
                 </dd>
-                <dd className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                  {formatDurationMinutes(progress.remainingMinutes)}
-                </dd>
               </div>
-              <div className="px-5 py-4 sm:max-lg:border-e sm:max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Pending submissions
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+              <div>
+                <dt className="text-xs text-ink-muted">Pending</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {progress.pendingSubmissionsCount}
                 </dd>
-                <dd className="mt-0.5 text-xs text-ink-muted">
-                  Awaiting review
-                </dd>
               </div>
-              <div className="px-5 py-4 max-sm:border-e max-sm:border-rule sm:max-lg:border-e sm:max-lg:border-rule">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Assigned tasks not yet submitted
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+              <div>
+                <dt className="text-xs text-ink-muted">Tasks to submit</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {progress.unsubmittedTasksCount}
                 </dd>
-                <dd className="mt-0.5 text-xs text-ink-muted">Not submitted</dd>
               </div>
-              <div className="px-5 py-4">
-                <dt className="text-xs font-medium text-ink-muted">
-                  Returned submissions
-                </dt>
-                <dd className="mt-1 text-base font-semibold tabular-nums text-ink">
+              <div>
+                <dt className="text-xs text-ink-muted">Returned</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink">
                   {progress.returnedSubmissionsCount}
-                </dd>
-                <dd className="mt-0.5 text-xs text-ink-muted">
-                  Needs revision
                 </dd>
               </div>
             </dl>
