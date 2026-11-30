@@ -272,7 +272,9 @@ export function buildInternDashboardMetrics({
       const durationText =
         minutes !== null && minutes >= 0
           ? ` (${formatDurationMinutes(minutes)})`
-          : ''
+          : !row.time_out
+            ? ' (Timed in · missing time out)'
+            : ''
       return {
         key: `attendance-${row.id}`,
         type: 'Attendance',

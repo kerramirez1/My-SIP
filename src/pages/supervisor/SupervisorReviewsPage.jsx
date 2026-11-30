@@ -302,7 +302,9 @@ export function SupervisorReviewsPage() {
                             <p className="text-xs tabular-nums text-ink-muted">
                               {item.renderedMinutes !== null
                                 ? `${formatDurationMinutes(item.renderedMinutes)} (${formatDecimalHours(item.renderedMinutes)}) · `
-                                : ''}
+                                : !row.time_out
+                                  ? 'Pending time out · '
+                                  : ''}
                               {formatBreakText(row.break_minutes)} · Week of{' '}
                               {formatWeekRange(row.week_of, 5)}
                             </p>
@@ -507,7 +509,9 @@ export function SupervisorReviewsPage() {
                                         {formatWallClockTime(row.time_out)}
                                         {item.renderedMinutes !== null
                                           ? ` · ${formatDurationMinutes(item.renderedMinutes)} (${formatDecimalHours(item.renderedMinutes)})`
-                                          : ''}
+                                          : !row.time_out
+                                            ? ' · Pending time out'
+                                            : ''}
                                       </p>
                                       <p className="truncate text-xs tabular-nums text-ink-muted">
                                         Week of{' '}

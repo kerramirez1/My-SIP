@@ -136,7 +136,7 @@ export function WeeklyAttendancePage() {
   const [editingRow, setEditingRow] = useState(null)
   const [attendanceDate, setAttendanceDate] = useState(initialToday)
   const [timeIn, setTimeIn] = useState('08:00')
-  const [timeOut, setTimeOut] = useState('17:00')
+  const [timeOut, setTimeOut] = useState('')
   const [breakMinutes, setBreakMinutes] = useState(String(DEFAULT_BREAK_MINUTES))
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
@@ -144,6 +144,7 @@ export function WeeklyAttendancePage() {
 
   const formRef = useRef(null)
   const dateInputRef = useRef(null)
+  const timeInInputRef = useRef(null)
   const timeOutInputRef = useRef(null)
   const breakInputRef = useRef(null)
 
@@ -220,16 +221,24 @@ export function WeeklyAttendancePage() {
       else if (row.status === 'rejected') acc.rejected += 1
       else if (row.status === 'returned') acc.returned += 1
       else acc.pending += 1
+      if (!row.time_out) acc.open += 1
       return acc
     },
-    { totalMinutes: 0, pending: 0, returned: 0, rejected: 0, approved: 0 },
+    {
+      totalMinutes: 0,
+      pending: 0,
+      returned: 0,
+      rejected: 0,
+      approved: 0,
+      open: 0,
+    },
   )
 
   function resetForm(targetDate = filterDate) {
     setEditingRow(null)
     setAttendanceDate(targetDate)
     setTimeIn('08:00')
-    setTimeOut('17:00')
+    setTimeOut('')
     setBreakMinutes(String(DEFAULT_BREAK_MINUTES))
     setFormError('')
     clearFormValidationClasses(formRef.current)
@@ -251,7 +260,10 @@ export function WeeklyAttendancePage() {
     setFormError('')
     clearFormValidationClasses(formRef.current)
     setDialogOpen(true)
-    window.requestAnimationFrame(() => dateInputRef.current?.focus())
+    window.requestAnimationFrame(() => {
+      const targetRef = row.time_out ? dateInputRef : timeOutInputRef
+      targetRef.current?.focus()
+    })
   }
 
   const handleCloseDialog = useCallback(() => {
@@ -279,22 +291,38 @@ export function WeeklyAttendancePage() {
       return
     }
 
-    if (!timeIn || !timeOut) {
-      setFormError('Please enter both time in and time out.')
+    if (!timeIn) {
+      setFormError('Please enter your time in.')
+      setFieldInvalidFallback(timeInInputRef.current, true)
+      timeInInputRef.current?.focus()
       return
     }
 
-    const elapsedMinutes = computeElapsedMinutes(timeIn, timeOut, 0)
-    if (elapsedMinutes === null) {
-      setFormError('Please enter valid wall-clock times for time in and time out.')
+    if (computeElapsedMinutes(timeIn, timeIn, 0) === null) {
+      setFormError('Please enter a valid wall-clock time for time in.')
+      setFieldInvalidFallback(timeInInputRef.current, true)
+      timeInInputRef.current?.focus()
       return
     }
 
-    if (elapsedMinutes < 0) {
-      setFormError('Time out cannot be earlier than time in.')
-      setFieldInvalidFallback(timeOutInputRef.current, true)
-      timeOutInputRef.current?.focus()
-      return
+    const hasTimeOut = Boolean(timeOut)
+    let elapsedMinutes = null
+
+    if (hasTimeOut) {
+      elapsedMinutes = computeElapsedMinutes(timeIn, timeOut, 0)
+      if (elapsedMinutes === null) {
+        setFormError('Please enter a valid wall-clock time for time out.')
+        setFieldInvalidFallback(timeOutInputRef.current, true)
+        timeOutInputRef.current?.focus()
+        return
+      }
+
+      if (elapsedMinutes < 0) {
+        setFormError('Time out cannot be earlier than time in.')
+        setFieldInvalidFallback(timeOutInputRef.current, true)
+        timeOutInputRef.current?.focus()
+        return
+      }
     }
 
     const breakCheck = parseBreakMinutesInput(breakMinutes)
@@ -306,8 +334,10 @@ export function WeeklyAttendancePage() {
     }
 
     if (
-      (elapsedMinutes > 0 && breakCheck.value >= elapsedMinutes) ||
-      (elapsedMinutes === 0 && breakCheck.value > 0)
+      hasTimeOut &&
+      elapsedMinutes !== null &&
+      ((elapsedMinutes > 0 && breakCheck.value >= elapsedMinutes) ||
+        (elapsedMinutes === 0 && breakCheck.value > 0))
     ) {
       setFormError(
         'Lunch break cannot be longer than the time between time in and time out.',
@@ -326,14 +356,17 @@ export function WeeklyAttendancePage() {
     setFormError('')
     setPageSuccess('')
 
+    const storedTimeOut = hasTimeOut ? timeOut : null
+
     if (editingRow) {
       const wasReviewedBack = hasReviewerFeedbackStatus(editingRow.status)
+      const completedMissingOut = !editingRow.time_out && hasTimeOut
       const { error: updateError } = await supabase
         .from('weekly_attendance')
         .update({
           attendance_date: attendanceDate,
           time_in: timeIn,
-          time_out: timeOut,
+          time_out: storedTimeOut,
           break_minutes: breakCheck.value,
           week_of: formWeekOf,
           ...getReviewResetPayload(editingRow.status),
@@ -355,7 +388,9 @@ export function WeeklyAttendancePage() {
       setPageSuccess(
         wasReviewedBack
           ? 'Attendance entry updated and resubmitted as pending.'
-          : 'Attendance entry updated.',
+          : completedMissingOut
+            ? 'Time out recorded. Entry is now ready for supervisor review.'
+            : 'Attendance entry updated.',
       )
     } else {
       const { error: insertError } = await supabase
@@ -364,7 +399,7 @@ export function WeeklyAttendancePage() {
           intern_id: internId,
           attendance_date: attendanceDate,
           time_in: timeIn,
-          time_out: timeOut,
+          time_out: storedTimeOut,
           break_minutes: breakCheck.value,
           week_of: formWeekOf,
           status: 'pending',
@@ -380,7 +415,11 @@ export function WeeklyAttendancePage() {
         return
       }
 
-      setPageSuccess('Attendance entry added.')
+      setPageSuccess(
+        hasTimeOut
+          ? 'Attendance entry added.'
+          : 'Time in logged. Add your time out at the end of your shift.',
+      )
     }
 
     const savedWeekOf = formWeekOf
@@ -507,6 +546,10 @@ export function WeeklyAttendancePage() {
                 : items.length === 0
                   ? 'No entries logged'
                   : `${items.length} ${items.length === 1 ? 'entry' : 'entries'} · ${summary.approved} approved · ${summary.pending} pending${
+                      summary.open > 0
+                        ? ` (${summary.open} missing time out)`
+                        : ''
+                    }${
                       summary.returned + summary.rejected > 0
                         ? ` · ${summary.returned + summary.rejected} returned`
                         : ''
@@ -558,6 +601,7 @@ export function WeeklyAttendancePage() {
             <div className="divide-y divide-rule border-t border-rule md:hidden">
               {items.map((row) => {
                 const editable = isEditableSubmissionStatus(row.status)
+                const missingTimeOut = !row.time_out
                 const elapsed = computeElapsedMinutes(
                   row.time_in,
                   row.time_out,
@@ -584,10 +628,18 @@ export function WeeklyAttendancePage() {
                       </div>
 
                       <div className="shrink-0 text-end">
-                        <p className="text-sm font-semibold tabular-nums text-ink">
+                        <p
+                          className={`text-sm tabular-nums ${
+                            elapsed !== null && elapsed >= 0
+                              ? 'font-semibold text-ink'
+                              : 'font-medium text-ink-muted'
+                          }`}
+                        >
                           {elapsed !== null && elapsed >= 0
                             ? formatDurationMinutes(elapsed)
-                            : '—'}
+                            : missingTimeOut
+                              ? 'In progress'
+                              : '—'}
                         </p>
                         <div className="mt-0.5 flex justify-end">
                           <StatusBadge status={row.status} />
@@ -608,7 +660,9 @@ export function WeeklyAttendancePage() {
                           <span className="text-ink-muted">
                             {needsRevision
                               ? 'Revision needed'
-                              : 'Awaiting review'}
+                              : missingTimeOut
+                                ? 'Clocked in · add time out at shift end'
+                                : 'Awaiting review'}
                           </span>
                           <button
                             type="button"
@@ -617,7 +671,11 @@ export function WeeklyAttendancePage() {
                           >
                             <EditIcon className="size-3.5" />
                             <span>
-                              {needsRevision ? 'Edit and resubmit' : 'Edit'}
+                              {missingTimeOut
+                                ? 'Add time out'
+                                : needsRevision
+                                  ? 'Edit and resubmit'
+                                  : 'Edit'}
                             </span>
                           </button>
                         </>
@@ -659,7 +717,7 @@ export function WeeklyAttendancePage() {
                       Hours
                     </th>
                     <th scope="col">Status</th>
-                    <th scope="col" className="col-action w-28">
+                    <th scope="col" className="col-action w-32">
                       Action
                     </th>
                   </tr>
@@ -667,6 +725,7 @@ export function WeeklyAttendancePage() {
                 <tbody>
                   {items.map((row) => {
                     const editable = isEditableSubmissionStatus(row.status)
+                    const missingTimeOut = !row.time_out
                     const elapsed = computeElapsedMinutes(
                       row.time_in,
                       row.time_out,
@@ -721,13 +780,22 @@ export function WeeklyAttendancePage() {
                               </span>
                             </div>
                           ) : (
-                            <span className="text-sm text-ink-muted">—</span>
+                            <span className="text-xs text-ink-muted">
+                              {missingTimeOut ? 'In progress' : '—'}
+                            </span>
                           )}
                         </td>
 
                         <td data-label="Status">
                           <div className="min-w-0">
                             <StatusBadge status={row.status} />
+                            {missingTimeOut &&
+                            editable &&
+                            !hasReviewerFeedbackStatus(row.status) ? (
+                              <p className="mt-1 text-xs text-ink-muted">
+                                Add time out at shift end
+                              </p>
+                            ) : null}
                             {hasReviewerFeedbackStatus(row.status) ? (
                               <ReturnedRemarks
                                 remarks={row.reviewer_remarks}
@@ -742,10 +810,16 @@ export function WeeklyAttendancePage() {
                             <button
                               type="button"
                               onClick={() => openEditDialog(row)}
-                              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rule bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
+                              className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium ${
+                                missingTimeOut
+                                  ? 'border-accent/40 bg-accent-tint text-accent hover:bg-accent-solid hover:text-on-accent'
+                                  : 'border-rule bg-surface text-ink hover:bg-surface-subtle'
+                              }`}
                             >
                               <EditIcon className="size-3.5" />
-                              <span>Edit</span>
+                              <span>
+                                {missingTimeOut ? 'Add time out' : 'Edit'}
+                              </span>
                               <span className="visually-hidden">
                                 {' '}
                                 attendance for{' '}
@@ -768,11 +842,17 @@ export function WeeklyAttendancePage() {
 
       <SubmissionDialog
         open={dialogOpen}
-        title={editingRow ? 'Edit entry' : 'Add entry'}
+        title={
+          editingRow
+            ? !editingRow.time_out
+              ? 'Add time out'
+              : 'Edit entry'
+            : 'Add entry'
+        }
         description={
           hasReviewerFeedbackStatus(editingRow?.status)
             ? 'Saving changes resets this entry to Pending for supervisor re-review.'
-            : 'Entries are grouped automatically under the Monday of the selected date.'
+            : 'Leave Time out blank when clocking in, then update it at the end of your shift.'
         }
         onClose={handleCloseDialog}
       >
@@ -815,6 +895,7 @@ export function WeeklyAttendancePage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
+              inputRef={timeInInputRef}
               id="attendance-time-in"
               name="time_in"
               label="Time in"
@@ -824,6 +905,7 @@ export function WeeklyAttendancePage() {
               value={timeIn}
               onChange={(event) => {
                 setTimeIn(event.target.value)
+                setFieldInvalidFallback(timeInInputRef.current, false)
                 setFieldInvalidFallback(timeOutInputRef.current, false)
                 setFieldInvalidFallback(breakInputRef.current, false)
                 if (formError) setFormError('')
@@ -834,14 +916,13 @@ export function WeeklyAttendancePage() {
               inputRef={timeOutInputRef}
               id="attendance-time-out"
               name="time_out"
-              label="Time out"
+              label="Time out (optional)"
               type="time"
               min={timeIn || undefined}
-              required
               validationMessage={
                 isTimeRangeInvalid
                   ? 'Time out cannot be earlier than time in.'
-                  : 'Enter your time out.'
+                  : undefined
               }
               value={timeOut}
               onChange={(event) => {
@@ -896,13 +977,19 @@ export function WeeklyAttendancePage() {
               <span className="font-medium text-error">
                 Break cannot be longer than shift duration
               </span>
+            ) : !timeIn ? (
+              <span className="text-ink-muted">Enter time in</span>
+            ) : !timeOut ? (
+              <span className="font-medium text-ink-muted">
+                In progress — add time out at shift end
+              </span>
             ) : previewMinutes !== null ? (
               <span className="font-semibold tabular-nums text-ink">
                 {formatDurationMinutes(previewMinutes)} (
                 {formatDecimalHours(previewMinutes)})
               </span>
             ) : (
-              <span className="text-ink-muted">Enter time in and time out</span>
+              <span className="text-ink-muted">Enter valid times</span>
             )}
           </div>
 

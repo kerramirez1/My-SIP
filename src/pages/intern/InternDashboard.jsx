@@ -434,6 +434,25 @@ export function InternDashboard() {
                               </span>
                             </span>
                           </>
+                        ) : day.entry ? (
+                          <>
+                            <span className="text-xs font-semibold tabular-nums text-ink">
+                              <span className="sm:hidden">In</span>
+                              <span className="hidden sm:inline">Timed in</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium">
+                              <span
+                                aria-hidden="true"
+                                className={`size-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`}
+                              />
+                              <span className="hidden text-ink-muted sm:inline">
+                                Needs out
+                              </span>
+                              <span className="visually-hidden sm:hidden">
+                                {day.dayName}: Timed in, missing time out
+                              </span>
+                            </span>
+                          </>
                         ) : (
                           <>
                             <span className="text-xs text-ink-muted">

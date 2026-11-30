@@ -336,6 +336,9 @@ function ReviewDialogBody({
     return () => window.cancelAnimationFrame(frameId)
   }, [])
 
+  const isAttendanceMissingTimeOut =
+    item?.type === 'attendance' && (!item.row?.time_in || !item.row?.time_out)
+
   async function handleReviewDecision(decision) {
     if (!supabase || !supervisorId || !item) return
 
@@ -345,6 +348,13 @@ function ReviewDialogBody({
     ) {
       setReviewError(
         'Saved daily entries that have not been submitted yet are view-only and cannot be formally reviewed.',
+      )
+      return
+    }
+
+    if (decision === 'approved' && isAttendanceMissingTimeOut) {
+      setReviewError(
+        'Cannot approve an attendance entry until both Time In and Time Out are logged.',
       )
       return
     }
@@ -641,7 +651,9 @@ function ReviewDialogBody({
                 <dd className="font-semibold tabular-nums text-ink">
                   {item.renderedMinutes !== null
                     ? `${formatDurationMinutes(item.renderedMinutes)} (${formatDecimalHours(item.renderedMinutes)})`
-                    : '—'}
+                    : isAttendanceMissingTimeOut
+                      ? 'Pending time out'
+                      : '—'}
                 </dd>
               </div>
             </dl>
@@ -771,6 +783,13 @@ function ReviewDialogBody({
       </div>
 
       <footer className="shrink-0 border-t border-rule bg-surface-subtle/60 px-5 py-4 sm:px-6">
+        {isAttendanceMissingTimeOut ? (
+          <p className="mb-3 rounded-[10px] border border-rule bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-muted">
+            Waiting for the intern to log Time Out before this shift can be
+            approved.
+          </p>
+        ) : null}
+
         {reviewError ? (
           <div className="mb-3">
             <AlertMessage message={reviewError} variant="error" />
@@ -808,7 +827,9 @@ function ReviewDialogBody({
           <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
             <button
               type="submit"
-              disabled={Boolean(submittingDecision)}
+              disabled={
+                Boolean(submittingDecision) || isAttendanceMissingTimeOut
+              }
               className="col-span-2 inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-60 sm:order-4 sm:min-h-9"
             >
               {submittingDecision === 'approved' ? 'Approving…' : 'Approve'}
