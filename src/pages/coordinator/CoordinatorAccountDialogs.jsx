@@ -680,8 +680,8 @@ function EditAccountForm({ account, supervisors, onClose, onSaved }) {
         {isIntern ? (
           <>
             <fieldset className="space-y-4 border-t border-rule pt-4">
-              <legend className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                Intern Information
+              <legend className="bg-surface pe-2 text-xs font-semibold text-ink-muted">
+                Intern information
               </legend>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -731,8 +731,8 @@ function EditAccountForm({ account, supervisors, onClose, onSaved }) {
             </fieldset>
 
             <fieldset className="space-y-4 border-t border-rule pt-4">
-              <legend className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                Internship Placement Information
+              <legend className="bg-surface pe-2 text-xs font-semibold text-ink-muted">
+                Internship placement information
               </legend>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -820,7 +820,7 @@ function EditAccountForm({ account, supervisors, onClose, onSaved }) {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
                 <FormField
                   id="edit-acct-start-date"
                   name="internship_start_date"
@@ -841,7 +841,7 @@ function EditAccountForm({ account, supervisors, onClose, onSaved }) {
                 <FormField
                   id="edit-acct-hours"
                   name="required_hours"
-                  label="Required internship hours"
+                  label="Required hours"
                   type="number"
                   min={1}
                   step={1}
@@ -878,14 +878,14 @@ function EditAccountForm({ account, supervisors, onClose, onSaved }) {
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] border border-rule bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-10 items-center justify-center rounded-[5px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:opacity-65"
+            className="inline-flex min-h-10 items-center justify-center rounded-[10px] bg-accent-solid px-4 text-sm font-medium text-on-accent hover:bg-accent-solid-hover disabled:opacity-65"
           >
             {saving ? 'Saving…' : 'Save changes'}
           </button>

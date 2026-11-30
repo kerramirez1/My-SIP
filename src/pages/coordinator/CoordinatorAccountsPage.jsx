@@ -382,8 +382,8 @@ function CreateAccountForm({ supervisors, supervisorById, onClose, onCreated }) 
         {isIntern ? (
           <>
             <fieldset className="space-y-4 border-t border-rule pt-4">
-              <legend className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                Intern Information
+              <legend className="bg-surface pe-2 text-xs font-semibold text-ink-muted">
+                Intern information
               </legend>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -452,8 +452,8 @@ function CreateAccountForm({ supervisors, supervisorById, onClose, onCreated }) 
             </fieldset>
 
             <fieldset className="space-y-4 border-t border-rule pt-4">
-              <legend className="text-xs font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                Internship Placement Information
+              <legend className="bg-surface pe-2 text-xs font-semibold text-ink-muted">
+                Internship placement information
               </legend>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -578,7 +578,7 @@ function CreateAccountForm({ supervisors, supervisorById, onClose, onCreated }) 
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
                 <FormField
                   id="create-account-start-date"
                   name="internship_start_date"
@@ -608,7 +608,7 @@ function CreateAccountForm({ supervisors, supervisorById, onClose, onCreated }) 
                   inputRef={requiredHoursRef}
                   id="create-account-required-hours"
                   name="required_hours"
-                  label="Required internship hours"
+                  label="Required hours"
                   type="number"
                   inputMode="numeric"
                   min={1}
