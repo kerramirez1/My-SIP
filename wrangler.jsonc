@@ -1,6 +1,8 @@
 {
-  "name": "my-sip",
+  "name": "internsync",
   "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
